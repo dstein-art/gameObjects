@@ -1458,7 +1458,12 @@
 
   class Mochi extends GameObject {
     constructor(x, y, size = 48, options = {}) {
-      if (typeof size === 'object') {
+      if (isPlainObject(x)) {
+        options = x;
+        x = options.x;
+        y = options.y;
+        size = options.size ?? options.width ?? 48;
+      } else if (typeof size === 'object') {
         options = size;
         size = 48;
       }
@@ -1523,7 +1528,7 @@
 
     /** True while Mochi is standing on something solid (not a sensor, not a wall beside it). */
     get isOnGround() {
-      let engine = lib.world && lib.world.engine;
+      let engine = this.world && this.world.engine;
       if (!engine) return false;
       for (let pair of engine.pairs.list) {
         if (!pair.isActive || pair.isSensor) continue;
@@ -1674,7 +1679,7 @@
       this._squash += this._squashSpeed;
 
       // sitting still for a while
-      if (this.speed < 0.15 && !(lib.world && lib.world.dragging)) this._still++;
+      if (this.speed < 0.15 && !this.world.dragging) this._still++;
       else this._still = 0;
 
       // finished moments
@@ -1687,9 +1692,9 @@
       let target = this._watching;
       let tx = null;
       let ty = null;
-      if (target === 'mouse' && lib.world) {
-        tx = lib.world.mouseX;
-        ty = lib.world.mouseY;
+      if (target === 'mouse') {
+        tx = this.world.mouseX;
+        ty = this.world.mouseY;
       } else if (target && typeof target.x === 'number' && typeof target.y === 'number' && !target.destroyed) {
         tx = target.x;
         ty = target.y;

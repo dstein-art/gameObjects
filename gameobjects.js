@@ -1970,8 +1970,31 @@
     lib.p = this;
   }
 
+  // Touch screens: a finger works like the mouse (mouseX, mouseY, mouseIsPressed,
+  // mousePressed()...), so GameObjects' mouse features and dragging work with touch too.
+  // Once per canvas, stop the page scrolling or zooming under a finger, and stop the
+  // long-press menu and text selection on touch. (A real right-click still works.)
+  function makeTouchFriendly(p) {
+    let canvas = p.canvas || (p._renderer && (p._renderer.canvas || p._renderer.elt));
+    if (!canvas || !canvas.style || canvas._goTouchFriendly) return;
+    canvas._goTouchFriendly = true;
+    canvas.style.touchAction = 'none';
+    canvas.style.userSelect = 'none';
+    canvas.style.webkitUserSelect = 'none';
+    canvas.style.webkitTouchCallout = 'none';
+    let lastTouch = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') lastTouch = Date.now();
+    });
+    canvas.addEventListener('touchstart', () => (lastTouch = Date.now()), { passive: true });
+    canvas.addEventListener('contextmenu', (e) => {
+      if (Date.now() - lastTouch < 1500) e.preventDefault(); // a long press, not a right-click
+    });
+  }
+
   function onPreDraw() {
     lib.p = this;
+    makeTouchFriendly(this);
     let w = lib.world;
     if (w && w.autoUpdate) {
       w._inAutoHook = true;

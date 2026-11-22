@@ -96,6 +96,22 @@ crate.draggable = true;                         // grab and throw
 
 [[demo: mouse-aim | 320]]
 
+## Touch screens
+
+On a phone or tablet, a finger works like the mouse. Touching the canvas sets `mouseX`, `mouseY` and `mouseIsPressed`, and calls `mousePressed()`, so the mouse code above works with touch too. That includes clicking on objects with `isMouseOver()` and dragging `draggable` ones.
+
+```js
+function mousePressed() {
+  for (let enemy of enemies) {
+    if (enemy.isMouseOver()) enemy.destroy();   // a click, or a tap with a finger
+  }
+}
+```
+
+GameObjects stops the page scrolling or zooming when a finger moves on the canvas, so dragging works as expected.
+
+> **Watch out:** a touch screen has no "hover". After the finger lifts, `mouseX` and `mouseY` stay where it was. Check `mouseIsPressed` if you need to know whether a finger is down. And there's no keyboard: a game played with the arrow keys needs on-screen buttons on a phone.
+
 ## The camera
 
 The camera chooses which part of the world you see. By default it looks at the canvas area, so world positions and screen positions are the same. Move the camera and the world scrolls.

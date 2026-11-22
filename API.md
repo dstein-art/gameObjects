@@ -54,6 +54,7 @@ Every class, property and method in GameObjects.js. For a step-by-step introduct
     - [Key codes](#key-codes)
     - [Mouse (p5.js)](#mouse-p5js)
     - [GameObjects mouse extras](#gameobjects-mouse-extras)
+    - [Touch screens](#touch-screens)
 - [Color names](#color-names)
 
 ---
@@ -818,6 +819,14 @@ function draw() {
   turret.lookAt(world.mouseX, world.mouseY);      // aim at the mouse, even with the camera moving
 }
 ```
+
+### Touch screens
+
+On a phone or tablet, a finger works like the mouse: touching sets `mouseX`, `mouseY` and `mouseIsPressed`, and calls `mousePressed()` and `mouseReleased()`. So everything in this section works with touch too: `world.mouseX`, `isMouseOver()`, and dragging `draggable` objects.
+
+GameObjects also sets up the canvas for touch. A finger on the canvas doesn't scroll or zoom the page, and a long press doesn't open the copy menu (a right-click with a real mouse still does). A canvas made smaller with CSS to fit a phone screen still reports positions in canvas pixels.
+
+There's no hovering on a touch screen: after the finger lifts, `mouseX` and `mouseY` stay where it was. Use `mouseIsPressed` to check whether a finger is down. Games that need the keyboard need on-screen buttons to play on a phone.
 
 ---
 

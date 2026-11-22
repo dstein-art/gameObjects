@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=c37552fb" />
+  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
 </head>
 <body class="page-api">
   <header class="topbar">
@@ -52,7 +52,7 @@
       <li><a href="#mochi">Mochi</a><ul class="sub"><li><a href="#creating-mochi">Creating Mochi</a></li><li><a href="#mochi-properties">Mochi properties</a></li><li><a href="#mochi-methods">Mochi methods</a></li><li><a href="#extending-mochi">Extending Mochi</a></li></ul></li>
       <li><a href="#the-gameobjects-namespace">The GameObjects namespace</a></li>
       <li><a href="#collision-targets-and-callbacks">Collision targets and callbacks</a></li>
-      <li><a href="#input-mouse-and-keys">Input: mouse and keys</a><ul class="sub"><li><a href="#keyboard">Keyboard</a></li><li><a href="#key-codes">Key codes</a></li><li><a href="#mouse-p5js">Mouse (p5.js)</a></li><li><a href="#gameobjects-mouse-extras">GameObjects mouse extras</a></li></ul></li>
+      <li><a href="#input-mouse-and-keys">Input: mouse and keys</a><ul class="sub"><li><a href="#keyboard">Keyboard</a></li><li><a href="#key-codes">Key codes</a></li><li><a href="#mouse-p5js">Mouse (p5.js)</a></li><li><a href="#gameobjects-mouse-extras">GameObjects mouse extras</a></li><li><a href="#touch-screens">Touch screens</a></li></ul></li>
       <li><a href="#color-names">Color names</a></li>
     </ul>
     <div class="sidebar-ref">
@@ -1896,6 +1896,10 @@ function draw() {
   turret.lookAt(world.mouseX, world.mouseY);      // aim at the mouse, even with the camera moving
 }
 </code></pre>
+<h3 id="touch-screens">Touch screens</h3>
+<p>On a phone or tablet, a finger works like the mouse: touching sets <code>mouseX</code>, <code>mouseY</code> and <code>mouseIsPressed</code>, and calls <code>mousePressed()</code> and <code>mouseReleased()</code>. So everything in this section works with touch too: <code>world.mouseX</code>, <code>isMouseOver()</code>, and dragging <code>draggable</code> objects.</p>
+<p>GameObjects also sets up the canvas for touch. A finger on the canvas doesn't scroll or zoom the page, and a long press doesn't open the copy menu (a right-click with a real mouse still does). A canvas made smaller with CSS to fit a phone screen still reports positions in canvas pixels.</p>
+<p>There's no hovering on a touch screen: after the finger lifts, <code>mouseX</code> and <code>mouseY</code> stay where it was. Use <code>mouseIsPressed</code> to check whether a finger is down. Games that need the keyboard need on-screen buttons to play on a phone.</p>
 <hr />
 <h2 id="color-names">Color names</h2>
 <p>Any color p5 understands works for <code>color</code>, <code>stroke</code>, <code>labelColor</code> and <code>fill()</code>: a name, a hex code like <code>'#ff8800'</code>, or numbers like <code>[255, 136, 0]</code>. These are the <strong>148 color names</strong>. Put the name in quotes:</p>
@@ -1962,6 +1966,6 @@ player.fill('seagreen');
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=c37552fb"></script>
+  <script src="js/docs.js?v=ccb911df"></script>
 </body>
 </html>

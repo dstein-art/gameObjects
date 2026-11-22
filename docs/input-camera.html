@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=c37552fb" />
+  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
 </head>
 <body class="page-input-camera">
   <header class="topbar">
@@ -151,6 +151,18 @@ crate.draggable = true;                         // grab and throw
 <p><strong>Watch out:</strong> once the camera moves, <code>mouseX</code> and <code>mouseY</code> are <strong>screen</strong> positions. Use <strong><code>world.mouseX</code></strong> and <strong><code>world.mouseY</code></strong> for positions <strong>in the game world</strong>. <code>isMouseOver()</code> and dragging already do this for you.</p>
 </blockquote>
 <div class="demo" data-sketch="mouse-aim" data-width="640" data-height="320"></div>
+<h2 id="touch-screens">Touch screens</h2>
+<p>On a phone or tablet, a finger works like the mouse. Touching the canvas sets <code>mouseX</code>, <code>mouseY</code> and <code>mouseIsPressed</code>, and calls <code>mousePressed()</code>, so the mouse code above works with touch too. That includes clicking on objects with <code>isMouseOver()</code> and dragging <code>draggable</code> ones.</p>
+<pre><code class="language-js">function mousePressed() {
+  for (let enemy of enemies) {
+    if (enemy.isMouseOver()) enemy.destroy();   // a click, or a tap with a finger
+  }
+}
+</code></pre>
+<p>GameObjects stops the page scrolling or zooming when a finger moves on the canvas, so dragging works as expected.</p>
+<blockquote>
+<p><strong>Watch out:</strong> a touch screen has no "hover". After the finger lifts, <code>mouseX</code> and <code>mouseY</code> stay where it was. Check <code>mouseIsPressed</code> if you need to know whether a finger is down. And there's no keyboard: a game played with the arrow keys needs on-screen buttons on a phone.</p>
+</blockquote>
 <h2 id="the-camera">The camera</h2>
 <p>The camera chooses which part of the world you see. By default it looks at the canvas area, so world positions and screen positions are the same. Move the camera and the world scrolls.</p>
 <h3 id="following-the-player">Following the player</h3>
@@ -256,6 +268,6 @@ player.isOffscreen();                         // completely out of view?
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=c37552fb"></script>
+  <script src="js/docs.js?v=ccb911df"></script>
 </body>
 </html>

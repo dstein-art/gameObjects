@@ -75,6 +75,9 @@ PAGES = [
 # Built from a file outside docs/src
 API_PAGE = ("api", "API Reference", ROOT.parent / "API.md")
 
+# Every major release: linked at the foot of the sidebar, outside the numbered sections
+RELEASES_PAGE = ("releases", "Release History")
+
 # The footer, like the other David Stein sites. This list is a fallback: when the
 # page loads, docs.js fetches the current list from davidstein.us/shared/footer.json.
 FOOTER_SITES = [
@@ -145,6 +148,7 @@ LAYOUT = """<!DOCTYPE html>
   <nav class="sidebar">
 {sidebar}
     <div class="sidebar-foot">
+      <a href="releases.html"{releases_current}>Release History</a>
       <a href="../index.html">← Home</a>
     </div>
   </nav>
@@ -281,6 +285,7 @@ def render(md, slug, title, text, kicker, area, prev=None, nxt=None):
         top_learn=on if area == "learn" else "",
         top_examples=on if area == "examples" else "",
         top_api=on if area == "api" else "",
+        releases_current=' class="current" aria-current="page"' if slug == "releases" else "",
         body=body,
         version=VERSION,
         kicker=kicker,
@@ -326,6 +331,10 @@ def build():
     text = re.sub(r"\]\(docs/", "](", text)
     text = re.sub(r"\]\((README|LICENSE|API)\.md", r"](../\1.md", text)
     render(md, slug, title, text, "Reference", "api")
+
+    # the release history
+    slug, title = RELEASES_PAGE
+    render(md, slug, title, (SRC / f"{slug}.md").read_text(encoding="utf-8"), "Releases", "learn")
 
     # the home page isn't built from Markdown, but it uses the same files
     home = ROOT.parent / "index.html"

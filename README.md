@@ -143,6 +143,8 @@ git push && git push --tags
 
 ### Older versions
 
+[`docs/releases.html`](docs/releases.html) (built from `docs/src/releases.md`) lists every major release, its breaking changes and its script lines. Add a section there for each new major release.
+
 The v0.1 docs, API and examples are kept, as they were, in **`docs/v0.1/`**, with a copy of the v0.1 library (`docs/v0.1/gameobjects.js`) for their demos, so they keep working. Every link inside stays in that folder. Sketches that load `@v0.1` keep getting v0.1. The build script doesn't touch `docs/v0.1/`.
 
 Every demo's code is editable right on the page, using [CodeMirror 5](https://codemirror.net/5/) (MIT) loaded from jsDelivr. Readers change it, press ▶ or Ctrl/⌘+Enter, and errors are shown with their line highlighted. Add a demo to a page with a line like:

@@ -1146,5 +1146,5 @@ v0.2 makes GameObjects, ProControls and the power5.cc editor share one way of do
 - **Draw order:** if ProControls is loaded, `ProControls.draw()` runs after the world is drawn and before `drawOnTop()`.
 - **Messages** all start with `GameObjects:`, say what to do, and are shown once.
 
-The v0.1 docs are kept at [docs/v0.1](docs/v0.1/getting-started.html). To stay on v0.1, keep `@v0.1` in your script line.
+The [release history](docs/releases.html) lists every breaking change in full, with the script lines for each version. The v0.1 docs are kept at [docs/v0.1](docs/v0.1/getting-started.html). To stay on v0.1, keep `@v0.1` in your script line.
 

@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=e20380db" />
+  <link rel="stylesheet" href="css/docs.css?v=f1c19c49" />
 </head>
 <body class="page-releases">
   <header class="topbar">
@@ -94,8 +94,6 @@
 <p>GameGroup now has <code>visible</code>, <code>disabled</code>, <code>show()</code>, <code>hide()</code>, <code>on()</code>, <code>off()</code> and <code>once()</code>. Setting <code>enemies.visible = false</code> used to just store a value; now it hides every enemy.</p>
 <h4 id="4-groupi-obj-does-something">4. <code>group[i] = obj</code> does something</h4>
 <p>In v0.1 it did nothing (and printed a warning). Now it puts <code>obj</code> in slot <code>i</code>, and the object that was there leaves the group, though it stays in the game. See <a href="groups.html#putting-an-object-in-a-slot">putting an object in a slot</a>.</p>
-<h4 id="5-procontrols-is-drawn-for-you">5. ProControls is drawn for you</h4>
-<p>If the ProControls library is loaded, GameObjects calls <code>ProControls.draw()</code> every frame, after the game objects and before <code>drawOnTop()</code>. A sketch that also calls it itself draws the controls twice: take your call out.</p>
 <h4 id="smaller-changes">Smaller changes</h4>
 <p>These are unlikely to matter, but they changed too:</p>
 <ul>
@@ -111,6 +109,7 @@
 <li><strong>Turning objects off:</strong> <a href="game-objects.html#turning-an-object-off"><code>obj.disabled = true</code></a> freezes an object and takes it out of collisions until you turn it on again. <code>show()</code> and <code>hide()</code> too.</li>
 <li><strong>Scenes:</strong> <a href="api.html#scenes-loadscene"><code>loadScene('level1')</code></a> builds a level from a scene file, keeps objects marked <code>keep</code>, and hooks up their events.</li>
 <li><strong>For editors:</strong> classes describe their <a href="api.html#events-as-data">events</a> and <a href="api.html#properties-as-data">properties</a> as data (<code>static events</code>, <code>static properties</code>).</li>
+<li><strong>Draw layers:</strong> after <code>draw()</code>, everything that draws itself does it in a numbered <a href="api.html#draw-layers">layer</a>: the world is 100, <a href="https://procontrols.org">ProControls</a> is 200, and your <code>drawOnTop()</code> runs after them all. Add your own with <code>p5.layers.add(name, order, fn)</code>, or set <code>world.autoDraw = false</code> and call <code>world.draw()</code> yourself to <a href="api.html#taking-full-control-of-draw-order">take full control</a>.</li>
 <li><strong>Starting over:</strong> <a href="api.html#starting-over"><code>world.clear()</code></a> is the way to start a game over.</li>
 </ul>
 <h2 id="v01">v0.1</h2>
@@ -135,6 +134,6 @@
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=e20380db"></script>
+  <script src="js/docs.js?v=f1c19c49"></script>
 </body>
 </html>

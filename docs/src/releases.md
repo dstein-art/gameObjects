@@ -58,10 +58,6 @@ GameGroup now has `visible`, `disabled`, `show()`, `hide()`, `on()`, `off()` and
 
 In v0.1 it did nothing (and printed a warning). Now it puts `obj` in slot `i`, and the object that was there leaves the group, though it stays in the game. See [putting an object in a slot](groups.html#putting-an-object-in-a-slot).
 
-#### 5. ProControls is drawn for you
-
-If the ProControls library is loaded, GameObjects calls `ProControls.draw()` every frame, after the game objects and before `drawOnTop()`. A sketch that also calls it itself draws the controls twice: take your call out.
-
 #### Smaller changes
 
 These are unlikely to matter, but they changed too:
@@ -78,6 +74,7 @@ These are unlikely to matter, but they changed too:
 - **Turning objects off:** [`obj.disabled = true`](game-objects.html#turning-an-object-off) freezes an object and takes it out of collisions until you turn it on again. `show()` and `hide()` too.
 - **Scenes:** [`loadScene('level1')`](api.html#scenes-loadscene) builds a level from a scene file, keeps objects marked `keep`, and hooks up their events.
 - **For editors:** classes describe their [events](api.html#events-as-data) and [properties](api.html#properties-as-data) as data (`static events`, `static properties`).
+- **Draw layers:** after `draw()`, everything that draws itself does it in a numbered [layer](api.html#draw-layers): the world is 100, [ProControls](https://procontrols.org) is 200, and your `drawOnTop()` runs after them all. Add your own with `p5.layers.add(name, order, fn)`, or set `world.autoDraw = false` and call `world.draw()` yourself to [take full control](api.html#taking-full-control-of-draw-order).
 - **Starting over:** [`world.clear()`](api.html#starting-over) is the way to start a game over.
 
 ## v0.1

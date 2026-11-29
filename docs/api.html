@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=e20380db" />
+  <link rel="stylesheet" href="css/docs.css?v=f1c19c49" />
 </head>
 <body class="page-api">
   <header class="topbar">
@@ -42,6 +42,7 @@
       <li><a href="#loading-the-library">Loading the library</a></li>
       <li><a href="#units-and-conventions">Units and conventions</a></li>
       <li><a href="#the-frame-loop">The frame loop</a></li>
+      <li><a href="#draw-layers">Draw layers</a><ul class="sub"><li><a href="#adding-your-own-layer">Adding your own layer</a></li><li><a href="#taking-full-control-of-draw-order">Taking full control of draw order</a></li></ul></li>
       <li><a href="#drawontop">drawOnTop()</a></li>
       <li><a href="#gameobject">GameObject</a><ul class="sub"><li><a href="#creating-a-game-object">Creating a game object</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#object-options">Object options</a></li><li><a href="#position-and-size">Position and size</a></li><li><a href="#movement">Movement</a></li><li><a href="#physical-properties">Physical properties</a></li><li><a href="#appearance">Appearance</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#animation">Animation</a></li><li><a href="#groups-and-removal">Groups and removal</a></li><li><a href="#turning-an-object-off">Turning an object off</a></li><li><a href="#extending-gameobject">Extending GameObject</a></li></ul></li>
       <li><a href="#gamegroup">GameGroup</a><ul class="sub"><li><a href="#creating-a-group">Creating a group</a></li><li><a href="#group-members">Group members</a></li><li><a href="#looping-and-searching">Looping and searching</a></li><li><a href="#writing-to-a-group-by-index">Writing to a group by index</a></li><li><a href="#members-by-name">Members by name</a></li><li><a href="#changing-and-removing">Changing and removing</a></li><li><a href="#group-collisions">Group collisions</a></li></ul></li>
@@ -132,12 +133,91 @@
 <ol>
 <li><strong>Before <code>draw()</code></strong>, the world's <code>update()</code> runs: mouse dragging, each object's <code>update()</code>, one physics step (collision callbacks run here), then animations, lifespans and the camera.</li>
 <li><strong>Your <code>draw()</code></strong> runs.</li>
-<li><strong>After <code>draw()</code></strong>, the world's <code>draw()</code> draws every link and object (sorted by <code>depth</code>) through the camera.</li>
-<li><strong>Then ProControls</strong>, if the <a href="https://procontrols.org">ProControls</a> library is loaded: <code>ProControls.draw()</code> draws its on-screen controls.</li>
+<li><strong>After <code>draw()</code></strong>, the <a href="#draw-layers">draw layers</a> run, lowest number first. The world is layer 100: its <code>draw()</code> draws every link and object (sorted by <code>depth</code>) through the camera. Other libraries, and your own code, can add layers of their own.</li>
 <li><strong>Last, your <code>drawOnTop()</code></strong> runs, if the sketch has one (see <a href="#drawontop">drawOnTop()</a>).</li>
 </ol>
 <p>For the first 5 seconds a sketch runs, a small "created with GameObjects.org" note is shown in the top right, over everything, then it fades away.</p>
 <p>If your sketch calls <code>world.update()</code> or <code>world.draw()</code> itself, the automatic step is skipped for that frame. Calling <code>update()</code> yourself switches <code>autoUpdate</code> off. Physics runs at a fixed step of 1/60 s per frame, so the game runs in slow motion if the frame rate drops.</p>
+<h2 id="draw-layers">Draw layers</h2>
+<p>After your <code>draw()</code>, everything that draws itself does it in a numbered <strong>layer</strong>, lowest number first, so libraries that draw (GameObjects, and others like <a href="https://procontrols.org">ProControls</a>) stack up in a known order. Your <code>drawOnTop()</code> runs after all of them.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Order</th>
+<th>What it draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'world'</code></td>
+<td><code>100</code></td>
+<td>The game world: every link and object, through the camera</td>
+</tr>
+<tr>
+<td><code>'controls'</code></td>
+<td><code>200</code></td>
+<td><a href="https://procontrols.org">ProControls</a>' on-screen controls, if that library is loaded</td>
+</tr>
+<tr>
+<td><code>drawOnTop()</code></td>
+<td>last</td>
+<td>Your sketch's own top layer</td>
+</tr>
+</tbody>
+</table>
+<p>Each layer starts with the transform reset (screen space) and is wrapped in <code>push()</code> / <code>pop()</code>, so its settings don't leak into the next one.</p>
+<h3 id="adding-your-own-layer">Adding your own layer</h3>
+<p><code>p5.layers.add(name, order, fn)</code> adds a layer. <code>fn(p)</code> runs every frame, at its place in the order; <code>p</code> is the p5 instance. Adding a layer with a name that's already there replaces it.</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  // a glow drawn over the game objects (100) but under the controls (200)
+  p5.layers.add('glow', 150, (p) =&gt; {
+    p.noStroke();
+    p.fill(255, 220, 120, 60);
+    p.circle(player.x, player.y, 120);
+  });
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p5.layers.add(name, order, fn)</code></td>
+<td>Add a layer (or replace the one with that name)</td>
+</tr>
+<tr>
+<td><code>p5.layers.remove(name)</code></td>
+<td>Take a layer off</td>
+</tr>
+<tr>
+<td><code>p5.layers.list()</code></td>
+<td>The layers, in order: <code>[{ name: 'world', order: 100 }, ...]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Leave gaps between your numbers (<code>150</code>, not <code>101</code>) so there's room for more later.</p>
+<h3 id="taking-full-control-of-draw-order">Taking full control of draw order</h3>
+<p><code>world.autoDraw = false</code> takes the world out of its layer. Then nothing draws the game objects until your sketch calls <code>world.draw()</code>, so you decide exactly when, among your own drawing and other libraries':</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  world.autoDraw = false;          // I'll draw the world myself
+}
+
+function draw() {
+  background(30);
+  drawStars();                     // the sky, behind everything
+  world.draw();                    // the game objects
+  drawFog();                       // your own drawing, over the game objects
+  // anything in a layer (for example on-screen controls) and drawOnTop() still come after draw()
+}
+</code></pre>
+<p>Calling <code>world.draw()</code> in a frame also stops the world's layer drawing it a second time, even with <code>autoDraw</code> on.</p>
 <h2 id="drawontop">drawOnTop()</h2>
 <p>An optional function your sketch can define, like <code>setup()</code> and <code>draw()</code>. If it exists, GameObjects calls it every frame <strong>after</strong> all the game objects are drawn, so whatever it draws is on top: a score, lives, messages, a title or game-over screen.</p>
 <pre><code class="language-js">function draw() {
@@ -156,6 +236,7 @@ function drawOnTop() {
 <li><strong>Screen space.</strong> It's drawn with the transform reset, so the camera doesn't move or zoom it. Use <code>world.camera.begin()</code> / <code>world.camera.end()</code> inside it to draw something in world coordinates.</li>
 <li><strong>Isolated.</strong> Its drawing settings (<code>fill</code>, <code>textAlign</code>, <code>translate</code>, ...) are wrapped in <code>push()</code> / <code>pop()</code>, so they don't affect the next frame.</li>
 <li><strong>Always runs.</strong> It runs even when <code>world.paused</code> is <code>true</code> or <code>world.autoDraw</code> is <code>false</code>.</li>
+<li><strong>After every layer.</strong> It runs after all the <a href="#draw-layers">draw layers</a>, so it's on top of the world and of anything other libraries draw.</li>
 <li><strong>Instance mode:</strong> set <code>p.drawOnTop = () =&gt; { ... }</code>.</li>
 <li><strong>Spelling:</strong> if <code>drawOnTop</code> isn't defined but a function with a similar name is (for example <code>drawontop</code> or <code>postdraw</code>), a hint is printed in the console once.</li>
 </ul>
@@ -1109,7 +1190,7 @@ world.objects.player;   // every object is in world.objects, so this works too
 <tr>
 <td><code>autoDraw</code></td>
 <td><code>true</code></td>
-<td>Draw automatically after <code>draw()</code>. Turn it off to call <code>world.draw()</code> yourself at a different moment. For text on top, use <a href="#drawontop"><code>drawOnTop()</code></a> instead.</td>
+<td>Draw the world in its <a href="#draw-layers">layer</a> (layer 100) after <code>draw()</code>. Turn it off to call <code>world.draw()</code> yourself: see <a href="#taking-full-control-of-draw-order">Taking full control of draw order</a>. For text on top, use <a href="#drawontop"><code>drawOnTop()</code></a> instead.</td>
 </tr>
 <tr>
 <td><code>timeScale</code></td>
@@ -2350,7 +2431,7 @@ player.fill('seagreen');
 <li><strong><code>group[i] = obj</code> works</strong> (it used to do nothing): see <a href="#writing-to-a-group-by-index">Writing to a group by index</a>.</li>
 <li><strong>Members by name:</strong> a group finds a member named <code>player</code> as <code>group.player</code>. A member whose name is one the group uses (<code>length</code>, <code>visible</code>, ...) isn't found that way, and a warning says so.</li>
 <li><strong>New:</strong> <code>on()</code>, <code>off()</code>, <code>once()</code> and <code>emit()</code> (<a href="#events">Events</a>), <code>disabled</code> (<a href="#turning-an-object-off">Turning an object off</a>), <code>show()</code> and <code>hide()</code>, <code>group.visible</code>, <code>group.disabled</code>, <code>size</code>, <code>keep</code>, <a href="#scenes-loadscene"><code>loadScene()</code></a>, <code>static events</code> and <code>static properties</code>, <code>group.create({ ... })</code>.</li>
-<li><strong>Draw order:</strong> if ProControls is loaded, <code>ProControls.draw()</code> runs after the world is drawn and before <code>drawOnTop()</code>.</li>
+<li><strong>Draw layers:</strong> after <code>draw()</code>, the world draws in layer 100, other libraries add their own layers (ProControls uses 200), and <code>drawOnTop()</code> runs after them all. <code>p5.layers.add()</code> adds yours. See <a href="#draw-layers">Draw layers</a>.</li>
 <li><strong>Messages</strong> all start with <code>GameObjects:</code>, say what to do, and are shown once.</li>
 </ul>
 <p>The <a href="releases.html">release history</a> lists every breaking change in full, with the script lines for each version. The v0.1 docs are kept at <a href="v0.1/getting-started.html">docs/v0.1</a>. To stay on v0.1, keep <code>@v0.1</code> in your script line.</p>
@@ -2363,6 +2444,6 @@ player.fill('seagreen');
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=e20380db"></script>
+  <script src="js/docs.js?v=f1c19c49"></script>
 </body>
 </html>

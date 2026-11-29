@@ -12,7 +12,8 @@
  *
  * Optional: if the sketch has a drawOnTop() function, it runs every frame
  * after all the game objects are drawn (for a score, messages, a HUD).
- * Each frame draws the world, then ProControls (if it's loaded), then drawOnTop().
+ * Drawing happens in layers (p5.layers): the world is layer 100, other
+ * libraries add their own, and the sketch's drawOnTop() runs after them all.
  *
  * Angles (rotation, direction, rotationSpeed) follow p5's angleMode(): radians
  * unless the sketch calls angleMode(DEGREES). obj.angle is always radians.
@@ -2850,46 +2851,11 @@
   }
 
   function onPostDraw() {
-    let w = lib.world;
+    // The world and drawOnTop() are drawn by the shared draw layers (below).
+    // A misspelled drawOnTop would silently never run, so point it out once.
+    findDrawOnTop(this);
 
-    // 1. draw the game objects (unless the sketch already did, or turned it off)
-    if (w && w.autoDraw && w._drawnFrame !== this.frameCount) {
-      w._inAutoHook = true;
-      try {
-        this.push();
-        this.resetMatrix();
-        w.draw(this);
-        this.pop();
-      } finally {
-        w._inAutoHook = false;
-      }
-    }
-
-    // 2. ProControls (on-screen controls), if that library is loaded
-    if (typeof global.ProControls !== 'undefined' && global.ProControls && typeof global.ProControls.draw === 'function') {
-      this.push();
-      this.resetMatrix();
-      try {
-        global.ProControls.draw(this);
-      } finally {
-        this.pop();
-      }
-    }
-
-    // 3. then the sketch's optional drawOnTop(), the last thing the sketch draws,
-    //    in screen space (the camera doesn't move it)
-    let onTop = findDrawOnTop(this);
-    if (onTop) {
-      this.push();
-      this.resetMatrix();
-      try {
-        onTop.call(this);
-      } finally {
-        this.pop();
-      }
-    }
-
-    // 4. a small credit in the top right for the first few seconds
+    // a small credit in the top right for the first few seconds
     drawCredit(this);
   }
 
@@ -2954,6 +2920,71 @@
   }
 
   let P5 = global.p5;
+  if (!P5) {
+    console.warn("GameObjects: p5.js isn't loaded yet. Put the p5.js <script> line before gameobjects.js in index.html.");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Draw layers, shared with other libraries: each draws in its own numbered
+  // layer after the sketch's draw(), lowest number first, and then the sketch's
+  // drawOnTop() runs on top of them all. Add your own with p5.layers.add().
+  // (This block is shared word for word with other libraries: don't edit it here.)
+  // ---------------------------------------------------------------------------
+// Shared draw layers, v1. The same copy lives in GameObjects and ProControls.
+(function () {
+  var V = 1;
+  if (typeof p5 === 'undefined') return;
+  var old = p5.layers;
+  if (old && old.version >= V) return; // the same or a newer copy is already here
+  var L = { version: V, _list: old ? old._list.slice() : [], _hooked: old ? old._hooked : false };
+  L.add = function (name, order, fn) {
+    L.remove(name);
+    L._list.push({ name: name, order: order, fn: fn });
+    L._list.sort(function (a, b) { return a.order - b.order; });
+    return L;
+  };
+  L.remove = function (name) {
+    L._list = L._list.filter(function (l) { return l.name !== name; });
+    return L;
+  };
+  L.list = function () {
+    return L._list.map(function (l) { return { name: l.name, order: l.order }; });
+  };
+  L.run = function (p) {
+    L._list.slice().forEach(function (l) {
+      p.push(); p.resetMatrix();
+      try { l.fn(p); } finally { p.pop(); }
+    });
+    var top = typeof p.drawOnTop === 'function' ? p.drawOnTop
+      : typeof window !== 'undefined' && typeof window.drawOnTop === 'function' ? window.drawOnTop : null;
+    if (top) { p.push(); p.resetMatrix(); try { top.call(p); } finally { p.pop(); } }
+  };
+  p5.layers = L;
+  if (L._hooked) return; // an earlier copy already hooked post-draw, and it calls p5.layers.run
+  L._hooked = true;
+  function post() { p5.layers.run(this); }
+  if (typeof p5.registerAddon === 'function') {
+    p5.registerAddon(function (p5, fn, lifecycles) { lifecycles.postdraw = post; }); // p5 2.x
+  } else if (p5.prototype && typeof p5.prototype.registerMethod === 'function') {
+    p5.prototype.registerMethod('post', post); // p5 1.x
+  }
+})();
+
+  // The world is layer 100. world.autoDraw = false skips it, for a sketch that
+  // calls world.draw() itself; so does a frame where the sketch already drew it.
+  if (P5 && P5.layers) {
+    P5.layers.add('world', 100, function (p) {
+      let w = lib.world;
+      if (!w || !w.autoDraw || w._drawnFrame === p.frameCount) return;
+      w._inAutoHook = true;
+      try {
+        w.draw(p);
+      } finally {
+        w._inAutoHook = false;
+      }
+    });
+  }
+
   if (P5) {
     if (typeof P5.registerAddon === 'function') {
       // p5.js 2.x
@@ -2968,8 +2999,6 @@
       P5.prototype.registerMethod('pre', onPreDraw);
       P5.prototype.registerMethod('post', onPostDraw);
     }
-  } else {
-    console.warn("GameObjects: p5.js isn't loaded yet. Put the p5.js <script> line before gameobjects.js in index.html.");
   }
 
   // ===========================================================================

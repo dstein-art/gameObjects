@@ -9,6 +9,9 @@ Every class, property and method in GameObjects.js. For a step-by-step introduct
 - [Loading the library](#loading-the-library)
 - [Units and conventions](#units-and-conventions)
 - [The frame loop](#the-frame-loop)
+- [Draw layers](#draw-layers)
+    - [Adding your own layer](#adding-your-own-layer)
+    - [Taking full control of draw order](#taking-full-control-of-draw-order)
 - [drawOnTop()](#drawontop)
 - [GameObject](#gameobject)
     - [Creating a game object](#creating-a-game-object)
@@ -114,13 +117,69 @@ Each frame, while a world is current:
 
 1. **Before `draw()`**, the world's `update()` runs: mouse dragging, each object's `update()`, one physics step (collision callbacks run here), then animations, lifespans and the camera.
 2. **Your `draw()`** runs.
-3. **After `draw()`**, the world's `draw()` draws every link and object (sorted by `depth`) through the camera.
-4. **Then ProControls**, if the [ProControls](https://procontrols.org) library is loaded: `ProControls.draw()` draws its on-screen controls.
-5. **Last, your `drawOnTop()`** runs, if the sketch has one (see [drawOnTop()](#drawontop)).
+3. **After `draw()`**, the [draw layers](#draw-layers) run, lowest number first. The world is layer 100: its `draw()` draws every link and object (sorted by `depth`) through the camera. Other libraries, and your own code, can add layers of their own.
+4. **Last, your `drawOnTop()`** runs, if the sketch has one (see [drawOnTop()](#drawontop)).
 
 For the first 5 seconds a sketch runs, a small "created with GameObjects.org" note is shown in the top right, over everything, then it fades away.
 
 If your sketch calls `world.update()` or `world.draw()` itself, the automatic step is skipped for that frame. Calling `update()` yourself switches `autoUpdate` off. Physics runs at a fixed step of 1/60 s per frame, so the game runs in slow motion if the frame rate drops.
+
+## Draw layers
+
+After your `draw()`, everything that draws itself does it in a numbered **layer**, lowest number first, so libraries that draw (GameObjects, and others like [ProControls](https://procontrols.org)) stack up in a known order. Your `drawOnTop()` runs after all of them.
+
+| Layer | Order | What it draws |
+|---|---|---|
+| `'world'` | `100` | The game world: every link and object, through the camera |
+| `'controls'` | `200` | [ProControls](https://procontrols.org)' on-screen controls, if that library is loaded |
+| `drawOnTop()` | last | Your sketch's own top layer |
+
+Each layer starts with the transform reset (screen space) and is wrapped in `push()` / `pop()`, so its settings don't leak into the next one.
+
+### Adding your own layer
+
+`p5.layers.add(name, order, fn)` adds a layer. `fn(p)` runs every frame, at its place in the order; `p` is the p5 instance. Adding a layer with a name that's already there replaces it.
+
+```js
+function setup() {
+  createCanvas(640, 360);
+  // a glow drawn over the game objects (100) but under the controls (200)
+  p5.layers.add('glow', 150, (p) => {
+    p.noStroke();
+    p.fill(255, 220, 120, 60);
+    p.circle(player.x, player.y, 120);
+  });
+}
+```
+
+| Function | Description |
+|---|---|
+| `p5.layers.add(name, order, fn)` | Add a layer (or replace the one with that name) |
+| `p5.layers.remove(name)` | Take a layer off |
+| `p5.layers.list()` | The layers, in order: `[{ name: 'world', order: 100 }, ...]` |
+
+Leave gaps between your numbers (`150`, not `101`) so there's room for more later.
+
+### Taking full control of draw order
+
+`world.autoDraw = false` takes the world out of its layer. Then nothing draws the game objects until your sketch calls `world.draw()`, so you decide exactly when, among your own drawing and other libraries':
+
+```js
+function setup() {
+  createCanvas(640, 360);
+  world.autoDraw = false;          // I'll draw the world myself
+}
+
+function draw() {
+  background(30);
+  drawStars();                     // the sky, behind everything
+  world.draw();                    // the game objects
+  drawFog();                       // your own drawing, over the game objects
+  // anything in a layer (for example on-screen controls) and drawOnTop() still come after draw()
+}
+```
+
+Calling `world.draw()` in a frame also stops the world's layer drawing it a second time, even with `autoDraw` on.
 
 ## drawOnTop()
 
@@ -143,6 +202,7 @@ function drawOnTop() {
 - **Screen space.** It's drawn with the transform reset, so the camera doesn't move or zoom it. Use `world.camera.begin()` / `world.camera.end()` inside it to draw something in world coordinates.
 - **Isolated.** Its drawing settings (`fill`, `textAlign`, `translate`, ...) are wrapped in `push()` / `pop()`, so they don't affect the next frame.
 - **Always runs.** It runs even when `world.paused` is `true` or `world.autoDraw` is `false`.
+- **After every layer.** It runs after all the [draw layers](#draw-layers), so it's on top of the world and of anything other libraries draw.
 - **Instance mode:** set `p.drawOnTop = () => { ... }`.
 - **Spelling:** if `drawOnTop` isn't defined but a function with a similar name is (for example `drawontop` or `postdraw`), a hint is printed in the console once.
 
@@ -526,7 +586,7 @@ If your sketch declares its own `let world`, your variable is used instead of th
 | `gravityY` | `1` | Downward gravity. Use `0` for space or top-down games. |
 | `debug` | `false` | Draw physics outlines (see `debug` below) |
 | `autoUpdate` | `true` | Update automatically before `draw()` |
-| `autoDraw` | `true` | Draw automatically after `draw()`. Turn it off to call `world.draw()` yourself at a different moment. For text on top, use [`drawOnTop()`](#drawontop) instead. |
+| `autoDraw` | `true` | Draw the world in its [layer](#draw-layers) (layer 100) after `draw()`. Turn it off to call `world.draw()` yourself: see [Taking full control of draw order](#taking-full-control-of-draw-order). For text on top, use [`drawOnTop()`](#drawontop) instead. |
 | `timeScale` | `1` | Speed of time: `0.5` is slow motion |
 | `background` | `null` | If set, the world clears the canvas with this color before drawing |
 
@@ -1143,7 +1203,7 @@ v0.2 makes GameObjects, ProControls and the power5.cc editor share one way of do
 - **`group[i] = obj` works** (it used to do nothing): see [Writing to a group by index](#writing-to-a-group-by-index).
 - **Members by name:** a group finds a member named `player` as `group.player`. A member whose name is one the group uses (`length`, `visible`, ...) isn't found that way, and a warning says so.
 - **New:** `on()`, `off()`, `once()` and `emit()` ([Events](#events)), `disabled` ([Turning an object off](#turning-an-object-off)), `show()` and `hide()`, `group.visible`, `group.disabled`, `size`, `keep`, [`loadScene()`](#scenes-loadscene), `static events` and `static properties`, `group.create({ ... })`.
-- **Draw order:** if ProControls is loaded, `ProControls.draw()` runs after the world is drawn and before `drawOnTop()`.
+- **Draw layers:** after `draw()`, the world draws in layer 100, other libraries add their own layers (ProControls uses 200), and `drawOnTop()` runs after them all. `p5.layers.add()` adds yours. See [Draw layers](#draw-layers).
 - **Messages** all start with `GameObjects:`, say what to do, and are shown once.
 
 The [release history](docs/releases.html) lists every breaking change in full, with the script lines for each version. The v0.1 docs are kept at [docs/v0.1](docs/v0.1/getting-started.html). To stay on v0.1, keep `@v0.1` in your script line.

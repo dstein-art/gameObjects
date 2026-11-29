@@ -54,7 +54,7 @@ Every frame:
 
 1. **Before your `draw()`:** each object's `update()` runs, then the physics engine moves everything one step and fires collision callbacks.
 2. **Your `draw()`** runs. Read positions, handle keys, draw backgrounds.
-3. **After your `draw()`:** the world draws every object (sorted by `depth`) through the camera, then [ProControls](https://procontrols.org) draws its controls, if it's loaded.
+3. **After your `draw()`:** the draw layers run, lowest number first. The world is layer 100 and draws every object (sorted by `depth`) through the camera. Other libraries (like [ProControls](https://procontrols.org), layer 200) and your own code (`p5.layers.add(name, order, fn)`) can add layers.
 4. **Last, your `drawOnTop()`**, if you wrote one. It's optional, and it's the place for the score, messages and anything else that must be drawn *on top* of the objects. It's in screen space, so the camera doesn't move it.
 
 ```js

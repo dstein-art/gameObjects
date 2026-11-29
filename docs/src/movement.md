@@ -51,11 +51,13 @@ Sometimes it's easier to think in *how fast* and *which way*:
 
 ```js
 ball.speed;            // how fast it's going, in pixels per frame
-ball.direction;        // which way it's going, in degrees (0 = right, 90 = down)
+ball.direction;        // which way it's going (with angleMode(DEGREES): 0 = right, 90 = down)
 
 ball.speed = 8;        // same direction, new speed
 ball.direction = -90;  // same speed, now going straight up
 ```
+
+Like every angle in GameObjects, `direction` follows p5's `angleMode()`: radians unless your `setup()` calls `angleMode(DEGREES)`. The examples here use degrees.
 
 `speed` is great for keeping a ball at a constant speed in a Breakout game.
 
@@ -86,7 +88,7 @@ ghost.moveToward(mouseX, mouseY, 4);  // chase the mouse
 
 ## Facing and moving forward
 
-**`rotation`** turns an object (in degrees). **`lookAt()`** turns it to face something, and **`moveForward(speed)`** moves it the way it's facing. Together they make tanks, cars and spaceships:
+**`rotation`** turns an object (in degrees, once `setup()` calls `angleMode(DEGREES)`). **`lookAt()`** turns it to face something, and **`moveForward(speed)`** moves it the way it's facing. Together they make tanks, cars and spaceships:
 
 ```js
 tank.rotation += 3;          // turn right
@@ -133,11 +135,11 @@ if (enemy.distanceTo(player) < 200) {
 |---|---|
 | `x`, `y`, `setPosition(x, y)` | Teleport |
 | `velocityX`, `velocityY`, `setVelocity(x, y)` | Pixels per frame |
-| `speed`, `direction` | How fast, which way (degrees) |
+| `speed`, `direction` | How fast, which way (in `angleMode()`) |
 | `push(x, y)` | Add to velocity (ignores weight) |
 | `applyForce(x, y)` | Physical push (heavier moves less) |
 | `moveToward(x, y, speed)`, `moveToward(obj, speed)` | Head toward something |
-| `rotation`, `rotationSpeed` | Angle and spin, in degrees |
+| `rotation`, `rotationSpeed` | Angle and spin, in `angleMode()` |
 | `lookAt(x, y)`, `lookAt(obj)` | Turn to face something |
 | `moveForward(speed)` | Move the way it's facing |
 | `stop()` | Stop moving and spinning |

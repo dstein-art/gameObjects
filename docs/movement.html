@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-movement">
   <header class="topbar">
@@ -90,11 +90,12 @@ player.stop();                 // velocity and spin back to 0
 <h2 id="speed-and-direction">Speed and direction</h2>
 <p>Sometimes it's easier to think in <em>how fast</em> and <em>which way</em>:</p>
 <pre><code class="language-js">ball.speed;            // how fast it's going, in pixels per frame
-ball.direction;        // which way it's going, in degrees (0 = right, 90 = down)
+ball.direction;        // which way it's going (with angleMode(DEGREES): 0 = right, 90 = down)
 
 ball.speed = 8;        // same direction, new speed
 ball.direction = -90;  // same speed, now going straight up
 </code></pre>
+<p>Like every angle in GameObjects, <code>direction</code> follows p5's <code>angleMode()</code>: radians unless your <code>setup()</code> calls <code>angleMode(DEGREES)</code>. The examples here use degrees.</p>
 <p><code>speed</code> is great for keeping a ball at a constant speed in a Breakout game.</p>
 <h2 id="pushing-push-and-applyforce">Pushing: <code>push</code> and <code>applyForce</code></h2>
 <p>Both of these <strong>add</strong> to the current movement instead of replacing it.</p>
@@ -113,7 +114,7 @@ ghost.moveToward(mouseX, mouseY, 4);  // chase the mouse
 </code></pre>
 <div class="demo" data-sketch="move-toward" data-width="640" data-height="320"></div>
 <h2 id="facing-and-moving-forward">Facing and moving forward</h2>
-<p><strong><code>rotation</code></strong> turns an object (in degrees). <strong><code>lookAt()</code></strong> turns it to face something, and <strong><code>moveForward(speed)</code></strong> moves it the way it's facing. Together they make tanks, cars and spaceships:</p>
+<p><strong><code>rotation</code></strong> turns an object (in degrees, once <code>setup()</code> calls <code>angleMode(DEGREES)</code>). <strong><code>lookAt()</code></strong> turns it to face something, and <strong><code>moveForward(speed)</code></strong> moves it the way it's facing. Together they make tanks, cars and spaceships:</p>
 <pre><code class="language-js">tank.rotation += 3;          // turn right
 tank.lookAt(mouseX, mouseY); // or: face the mouse
 tank.moveForward(3);         // drive the way it's pointing
@@ -159,7 +160,7 @@ if (enemy.distanceTo(player) &lt; 200) {
 </tr>
 <tr>
 <td><code>speed</code>, <code>direction</code></td>
-<td>How fast, which way (degrees)</td>
+<td>How fast, which way (in <code>angleMode()</code>)</td>
 </tr>
 <tr>
 <td><code>push(x, y)</code></td>
@@ -175,7 +176,7 @@ if (enemy.distanceTo(player) &lt; 200) {
 </tr>
 <tr>
 <td><code>rotation</code>, <code>rotationSpeed</code></td>
-<td>Angle and spin, in degrees</td>
+<td>Angle and spin, in <code>angleMode()</code></td>
 </tr>
 <tr>
 <td><code>lookAt(x, y)</code>, <code>lookAt(obj)</code></td>
@@ -204,6 +205,6 @@ if (enemy.distanceTo(player) &lt; 200) {
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

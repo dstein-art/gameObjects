@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-collisions">
   <header class="topbar">
@@ -97,6 +97,39 @@ let coin = new GameObject(400, 200, 20, { shape: 'circle', isSensor: true });   
 <blockquote>
 <p><strong>Tip:</strong> it's completely safe to <code>destroy()</code> objects inside these callbacks.</p>
 </blockquote>
+<h3 id="the-same-thing-with-on">The same thing, with <code>on()</code></h3>
+<p>Collisions are <strong>events</strong>, and every event can be hooked up with <strong><code>on(event, target, callback)</code></strong>. <code>onCollide()</code> is a shortcut for <code>on('collide', ...)</code>:</p>
+<pre><code class="language-js">player.on('collide', coins, (me, coin) =&gt; coin.destroy());   // the same as player.onCollide(coins, ...)
+player.once('collide', lava, () =&gt; player.say('Hot!'));       // only the first time
+player.off('collide', coins);                                 // stop reacting to coins
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Shortcut</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'collide'</code></td>
+<td><code>onCollide</code></td>
+<td>once, when touching starts</td>
+</tr>
+<tr>
+<td><code>'collideEnd'</code></td>
+<td><code>onCollideEnd</code></td>
+<td>once, when touching stops</td>
+</tr>
+<tr>
+<td><code>'touching'</code></td>
+<td><code>whileTouching</code></td>
+<td>every frame while touching</td>
+</tr>
+</tbody>
+</table>
+<p>Your own classes can have events too, like <code>'defeated'</code> or <code>'opened'</code>: see <a href="api.html#your-own-events-emit">your own events</a> in the API.</p>
 <h2 id="when-touching-stops-oncollideend">When touching stops: <code>onCollideEnd</code></h2>
 <p><strong><code>onCollideEnd(target, callback)</code></strong> runs once, when two things <strong>stop</strong> touching:</p>
 <pre><code class="language-js">player.onCollideEnd(water, () =&gt; {
@@ -198,6 +231,10 @@ function draw() {
 <td>Overlaps instead of colliding</td>
 </tr>
 <tr>
+<td><code>on(event, target, fn)</code>, <code>once(...)</code>, <code>off(...)</code></td>
+<td>Hook up, once, or take off a handler: <code>'collide'</code>, <code>'collideEnd'</code>, <code>'touching'</code></td>
+</tr>
+<tr>
 <td><code>onCollide(target, fn)</code></td>
 <td>Once, when touching starts. <code>fn(self, other)</code></td>
 </tr>
@@ -233,6 +270,6 @@ function draw() {
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

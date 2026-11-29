@@ -70,7 +70,7 @@ new GameObject(mouseX, mouseY, size, size, {
 });
 ```
 
-We also add a **ramp**: another static box, rotated 15 degrees. Circles roll down it, boxes slide.
+We also add a **ramp**: another static box, rotated 15 degrees. Angles follow p5's `angleMode()`, so `setup()` now starts with `angleMode(DEGREES)` to make `15` mean 15 degrees (and `random(360)` a full turn). Circles roll down it, boxes slide.
 
 ```js
 new GameObject(250, 300, 300, 20, { isStatic: true, rotation: 15, color: 120 });

@@ -2,7 +2,7 @@
 
 Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the [guide](docs/getting-started.html).
 
-**Version 0.1.0** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+
+**Version 0.2.0** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Using v0.1? See the [v0.1 reference](docs/v0.1/api.html) and [what changed in v0.2](#changes-in-v02).
 
 ## Contents
 
@@ -47,6 +47,13 @@ Every class, property and method in GameObjects.js. For a step-by-step introduct
     - [Mochi properties](#mochi-properties)
     - [Mochi methods](#mochi-methods)
     - [Extending Mochi](#extending-mochi)
+- [Events](#events)
+    - [on(), off() and once()](#on-off-and-once)
+    - [Your own events: emit()](#your-own-events-emit)
+    - [Events as data](#events-as-data)
+- [Properties as data](#properties-as-data)
+- [Scenes: loadScene()](#scenes-loadscene)
+- [Starting over](#starting-over)
 - [The GameObjects namespace](#the-gameobjects-namespace)
 - [Collision targets and callbacks](#collision-targets-and-callbacks)
 - [Input: mouse and keys](#input-mouse-and-keys)
@@ -56,6 +63,7 @@ Every class, property and method in GameObjects.js. For a step-by-step introduct
     - [GameObjects mouse extras](#gameobjects-mouse-extras)
     - [Touch screens](#touch-screens)
 - [Color names](#color-names)
+- [Changes in v0.2](#changes-in-v02)
 
 ---
 
@@ -67,13 +75,13 @@ Load the scripts in this order in `index.html`:
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
 <script src="sketch.js"></script>
 ```
 
 p5.sound is optional: GameObjects doesn't need it.
 
-GameObjects adds these globals: **`world`** (a [GameWorld](#gameworld) created automatically), **`gameManager`** (a [GameManager](#gamemanager) created automatically), `GameWorld`, `GameObject`, `GameGroup`, `GameManager`, `Mochi` and the `GameObjects` namespace. It works in p5.js global mode and instance mode. If Matter.js isn't loaded first, it throws an error explaining how to fix it.
+GameObjects adds these globals: **`world`** (a [GameWorld](#gameworld) created automatically), **`gameManager`** (a [GameManager](#gamemanager) created automatically), `GameWorld`, `GameObject`, `GameGroup`, `GameManager`, `Mochi`, [`loadScene()`](#scenes-loadscene) and the `GameObjects` namespace. It works in p5.js global mode and instance mode. If Matter.js isn't loaded first, it throws an error explaining how to fix it.
 
 ## Units and conventions
 
@@ -81,12 +89,24 @@ GameObjects adds these globals: **`world`** (a [GameWorld](#gameworld) created a
 |---|---|
 | Position, width, height | pixels; `x` and `y` are the **centre** of an object |
 | Velocity, speed | pixels per frame |
-| `rotation`, `direction`, `rotationSpeed` | degrees (0 = pointing right, positive = clockwise) |
+| `rotation`, `direction`, `rotationSpeed`, and angles you pass to methods | the sketch's `angleMode()`: **radians** unless you call `angleMode(DEGREES)` (0 = pointing right, positive = clockwise) |
 | `angle` | radians |
 | `lifespan`, `frameDelay` | frames |
 | Colors | anything p5's `fill()` accepts: a [color name](#color-names) like `'red'`, `'#ff8800'`, `[255, 0, 0]`, `[255, 0, 0, 128]`, a `p5.Color`, or `null` for none |
 
-Rotation is always in degrees, whatever `angleMode()` is set to. Most methods that change an object return the object, so calls can be chained: `ball.setPosition(100, 50).setVelocity(3, 0)`.
+Angles follow `angleMode()`, like p5's own `rotate()`. p5 starts in radians, so to work in degrees put `angleMode(DEGREES)` in `setup()`:
+
+```js
+function setup() {
+  createCanvas(640, 360);
+  angleMode(DEGREES);                                     // now rotation: 45 means 45 degrees
+  new GameObject(320, 300, 300, 20, { isStatic: true, rotation: 15 });
+}
+```
+
+The mode is read every time, so changing it part way through works. `angle` is always radians. Scene files always store degrees, whatever the mode (see [Scenes](#scenes-loadscene)).
+
+Most methods that change an object return the object, so calls can be chained: `ball.setPosition(100, 50).setVelocity(3, 0)`.
 
 ## The frame loop
 
@@ -95,7 +115,8 @@ Each frame, while a world is current:
 1. **Before `draw()`**, the world's `update()` runs: mouse dragging, each object's `update()`, one physics step (collision callbacks run here), then animations, lifespans and the camera.
 2. **Your `draw()`** runs.
 3. **After `draw()`**, the world's `draw()` draws every link and object (sorted by `depth`) through the camera.
-4. **Then your `drawOnTop()`** runs, if the sketch has one (see [drawOnTop()](#drawontop)).
+4. **Then ProControls**, if the [ProControls](https://procontrols.org) library is loaded: `ProControls.draw()` draws its on-screen controls.
+5. **Last, your `drawOnTop()`** runs, if the sketch has one (see [drawOnTop()](#drawontop)).
 
 For the first 5 seconds a sketch runs, a small "created with GameObjects.org" note is shown in the top right, over everything, then it fades away.
 
@@ -139,7 +160,7 @@ new GameObject(x, y, size)                    // a square
 new GameObject(x, y, width, height)
 new GameObject(x, y, width, height, options)
 new GameObject(x, y, size, options)
-new GameObject(options)                       // options.x, options.y, options.width, options.height
+new GameObject({ x, y, width, height, ...options })   // everything in one object
 ```
 
 If `x` and `y` are missing, the object is placed at the centre of the canvas. The new object is added to the current world (or `options.world`) and to `world.objects`.
@@ -173,7 +194,8 @@ Every option can also be read and changed later as a property, unless it's marke
 | `airFriction` | `0` | Slows the object down all the time. Nothing slows down unless you set it. |
 | `density` | `0.001` | Weight per area |
 | `mass` | from density | Total weight |
-| `rotation` | `0` | Starting angle in degrees |
+| `rotation` | `0` | Starting angle, in the sketch's `angleMode()` |
+| `angle` | `0` | Starting angle in radians (instead of `rotation`) |
 | `fixedRotation` | `false` | Never spins |
 | `color` | random pastel | The fill color (what p5's `fill()` sets), or `null` for none. Can also be set with the [`fill()`](#appearance) method. Any p5 color works, including the 148 [color names](#color-names). |
 | `stroke` | `0` (black) | The outline color (what p5's `stroke()` sets), or `null` for none |
@@ -183,13 +205,15 @@ Every option can also be read and changed later as a property, unless it's marke
 | `imageOffsetX`, `imageOffsetY` | `0` | Move the picture inside the object |
 | `label` | `null` | Text drawn at the centre |
 | `labelColor`, `labelSize` | `0`, `14` | |
-| `visible` | `true` | `false` hides it (it still collides) |
+| `visible` | `true` | `false` hides it (it still moves and collides) |
+| `disabled` | `false` | `true` freezes it and takes it out of the game (see [Turning an object off](#turning-an-object-off)) |
 | `depth` | `0` | Higher numbers are drawn on top |
 | `flipX`, `flipY` | `false` | Mirror the drawing |
 | `showRotation` | `true` | Line on circles showing rotation |
 | `draggable` | `false` | Can be dragged with the mouse |
 | `lifespan` | `Infinity` | Frames until the object destroys itself |
-| `name` | `''` | For your own use |
+| `name` | `''` | Lets code find it: `group.player` in any group it's in (see [Members by name](#members-by-name)) |
+| `keep` | `false` | [`loadScene()`](#scenes-loadscene) leaves it in the game |
 | `data` | `{}` | For your own information: `obj.data.health = 3` |
 | `group` | | A GameGroup (or array of groups) to join (only when creating) |
 | `world` | the current world | The world to add the object to (only when creating) |
@@ -200,9 +224,10 @@ Every option can also be read and changed later as a property, unless it's marke
 |---|---|
 | `x`, `y` | Centre position. Setting it teleports the object. |
 | `setPosition(x, y)` | Teleport. Keeps the velocity. |
-| `rotation` | Angle in degrees |
-| `angle` | Angle in radians |
+| `rotation` | Angle, in the sketch's `angleMode()` |
+| `angle` | Angle in radians, always |
 | `lookAt(x, y)`, `lookAt(obj)` | Turn to face a point or object, and stop spinning |
+| `size` | The width. Setting it sets the width and the height. |
 | `width`, `height` | Size. Setting either resizes the physics shape. For circles, triangles and polygons, both change together. |
 | `setSize(width, height)` | Resize. `height` defaults to `width`. |
 | `distanceTo(x, y)`, `distanceTo(obj)` | Distance from the centre, in pixels |
@@ -217,8 +242,8 @@ Every option can also be read and changed later as a property, unless it's marke
 | `velocityX`, `velocityY` | Velocity in pixels per frame |
 | `setVelocity(vx, vy)` | Set both parts |
 | `speed` | Pixels per frame. Setting it keeps the direction. |
-| `direction` | Direction of travel in degrees. Setting it keeps the speed. |
-| `rotationSpeed` | Spin in degrees per frame |
+| `direction` | Direction of travel, in the sketch's `angleMode()`. Setting it keeps the speed. |
+| `rotationSpeed` | Spin per frame, in the sketch's `angleMode()` |
 | `push(vx, vy)` | Add to the velocity. Ignores weight. |
 | `applyForce(fx, fy)` | Push from the centre. Heavier objects move less. Values around `0.1`–`5` suit objects of normal size. |
 | `moveToward(x, y, speed)`, `moveToward(obj, speed)` | Point the velocity at a target. `speed` defaults to `3`. Slows down to arrive exactly. |
@@ -251,7 +276,8 @@ Every option can also be read and changed later as a property, unless it's marke
 | `image` | A picture instead of a shape |
 | `imageOffsetX`, `imageOffsetY` | Move the picture inside the object |
 | `label`, `labelColor`, `labelSize` | Text at the centre |
-| `visible` | Hide or show |
+| `visible` | Hide or show. A hidden object still moves and collides. |
+| `show()`, `hide()` | The same as `visible = true` and `visible = false`. Return the object. |
 | `depth` | Drawing order |
 | `flipX`, `flipY` | Mirror |
 | `showRotation` | Line on circles |
@@ -261,11 +287,13 @@ Every option can also be read and changed later as a property, unless it's marke
 
 See [Collision targets and callbacks](#collision-targets-and-callbacks) for what `target` can be.
 
+Collisions are [events](#events): `on('collide', target, fn)`. The three shortcuts call `on()`.
+
 | Method | Returns | Description |
 |---|---|---|
-| `onCollide(target, fn)` | object | Run `fn(thisObject, other)` once, when touching starts |
-| `onCollideEnd(target, fn)` | object | Run `fn(thisObject, other)` once, when touching stops |
-| `whileTouching(target, fn)` | object | Run `fn(thisObject, other)` every frame while touching |
+| `on('collide', target, fn)`, `onCollide(target, fn)` | object | Run `fn(thisObject, other)` once, when touching starts |
+| `on('collideEnd', target, fn)`, `onCollideEnd(target, fn)` | object | Run `fn(thisObject, other)` once, when touching stops |
+| `on('touching', target, fn)`, `whileTouching(target, fn)` | object | Run `fn(thisObject, other)` every frame while touching |
 | `isTouching(target)` | boolean | Touching right now? |
 | `getTouching()` | array | Everything touching this object |
 | `ignore(target)` | object | Pass through `target` without colliding or reporting touches. Up to 30 objects or groups can have `ignore()` rules at the same time; destroying an object or calling `unignore()` frees its place. Prefer ignoring a whole group. |
@@ -301,11 +329,26 @@ A playing animation is drawn instead of `image` and the shape. Use [`GameObjects
 | `destroy()` | Remove from the world, every group, joints, the camera and the mouse. Safe inside collision callbacks. |
 | `destroyed` | `true` once destroyed |
 | `lifespan` | Frames left before it destroys itself (`Infinity` = never) |
-| `name`, `data` | Your own information |
+| `name`, `data` | A name to find it by, and your own information |
+| `keep` | `true` and [`loadScene()`](#scenes-loadscene) leaves it in the game |
+
+### Turning an object off
+
+| Property | Description |
+|---|---|
+| `disabled` | `true` turns the object off: it's frozen where it is, and it takes no part in collisions (nothing hits it and it hits nothing). Its `update()` doesn't run, it can't be dragged, its events don't fire and its `lifespan` waits. It is still drawn, exactly as before: how a turned-off object looks is up to you. |
+
+```js
+door.disabled = true;     // frozen, and the player walks through it
+door.opacity = 120;       // if you want it to look different, say so
+door.disabled = false;    // back as it was, moving the way it was moving
+```
+
+Turned on again, the object gets back its own physics settings (`isStatic`, `isSensor`, what it [ignores](#collisions)) and the velocity and spin it had. Code can still change its properties while it's off: setting `door.isStatic = true` or `door.velocityX = 3` while it's disabled takes effect when it's turned on.
 
 ### Extending GameObject
 
-Make your own kinds of object with `class ... extends GameObject` and override these two methods:
+Make your own kinds of object with `class ... extends GameObject` and override these two methods (your class can also have [its own events](#your-own-events-emit) and [properties for editors](#properties-as-data)):
 
 | Method | Description |
 |---|---|
@@ -334,7 +377,7 @@ Don't give your class its own property with a built-in name, like `speed = 5` or
 
 ## GameGroup
 
-A collection of game objects. An object can be in any number of groups.
+A collection of game objects. **Groups don't own objects:** an object can be in any number of groups, and taking it out of one (with `remove()` or `group[i] = other`) leaves it in the world, still drawn and colliding. Only `destroy()` takes an object out of the game.
 
 ### Creating a group
 
@@ -354,12 +397,13 @@ The optional object holds **defaults** for objects made with `create()`. Its `na
 
 | Member | Returns | Description |
 |---|---|---|
-| `create(x, y, width, height, options)` | GameObject | Make a new object with the group's defaults (overridden by `options`) and add it to the group. Takes the same arguments as `new GameObject()`. Members don't inherit the group's `name`, but a `name` in `options` is used. |
+| `create(x, y, width, height, options)`, `create({ x, y, ...options })` | GameObject | Make a new object with the group's defaults (overridden by `options`) and add it to the group. Takes the same arguments as `new GameObject()`. Members don't inherit the group's `name`, but a `name` in `options` is used. |
 | `add(...objects)` | group | Add objects or arrays of objects. Destroyed objects and existing members are skipped. |
 | `remove(obj)` | group | Take an object out of the group. It stays in the world. |
 | `has(obj)` | boolean | Is the object in this group? |
 | `length`, `size` | number | Number of objects |
-| `[i]`, `get(i)` | GameObject | Object at position `i`: `group[0]` is the first. Reading only: `group[i] = obj` does nothing (use `add()`). |
+| `[i]`, `get(i)` | GameObject | Object at position `i`: `group[0]` is the first. `group[i] = obj` puts an object in that slot (see [Writing to a group by index](#writing-to-a-group-by-index)). |
+| `group.player` | GameObject | The member named `player` (see [Members by name](#members-by-name)) |
 | `first`, `last` | GameObject | First and last object |
 | `random()` | GameObject | A random member |
 
@@ -367,7 +411,7 @@ The optional object holds **defaults** for objects made with `create()`. Its `na
 
 Groups can be looped over with `for (let obj of group)`, or with an index and `group[i]`. It's safe to destroy objects while looping with `for...of`.
 
-A group is **not an array**: it reads like one (`group[i]`, `length`, `for...of`), but assigning `group[i] = obj` does nothing, and array methods it doesn't list below, like `push()` and `sort()`, don't exist. `toArray()` gives you a real array.
+A group is **not an array**. It works like one where it can (`group[i]`, `group[i] = obj`, `length`, `for...of`), but array methods it doesn't list below, like `push()` and `sort()`, don't exist. `toArray()` gives you a real array.
 
 | Method | Returns | Description |
 |---|---|---|
@@ -378,13 +422,60 @@ A group is **not an array**: it reads like one (`group[i]`, `length`, `for...of`
 | `toArray()` | array | A copy of the members as a plain array |
 | `closestTo(x, y)`, `closestTo(obj)` | GameObject | The nearest member (an object is never closest to itself) |
 
+### Writing to a group by index
+
+`group[i] = obj` puts `obj` in slot `i`. Assigning only changes the slot:
+
+- **An object from outside the group** takes slot `i`, and the object that was there **leaves the group but stays in the world**: it's still drawn and still collides. It isn't destroyed. To replace an object for good, destroy the old one yourself first:
+
+  ```js
+  enemies[0].destroy();
+  enemies[0] = new GameObject(100, 50);   // the new one takes the empty slot
+  ```
+
+- **An object already in the group** trades places with the one in slot `i`, so nothing leaves. That makes swaps and sorting safe:
+
+  ```js
+  [cards[0], cards[1]] = [cards[1], cards[0]];        // swap two members
+
+  let sorted = cards.toArray().sort((a, b) => a.x - b.x);
+  for (let i = 0; i < sorted.length; i++) cards[i] = sorted[i];   // now in order, left to right
+  ```
+
+- **`group[group.length] = obj`** adds to the end, the same as `group.add(obj)`.
+- `group[i] = group[i]` does nothing. Skipping past the end (`group[10] = obj` in a group of 3), or assigning something that isn't a live GameObject, does nothing and prints a warning once.
+
+`group[i]` and `group.get(i)` read the same member.
+
+### Members by name
+
+When an object with a name joins a group, the group can find it by that name:
+
+```js
+let level = new GameGroup();
+level.add(new GameObject({ x: 100, y: 50, name: 'player' }));
+level.player.color = 'red';
+world.objects.player;   // every object is in world.objects, so this works too
+```
+
+The name has to be a JavaScript name (letters, digits, `_` and `$`, not starting with a digit), like `player` or `coin2`. The name follows the object: it's cleared when the object leaves the group or is destroyed, and it moves if `obj.name` changes. A name the group itself uses (`length`, `add`, `visible`, `name`, ...) can't be used this way: it prints a warning once, and the group's own member wins. If two members have the same name, the first one keeps it (with a warning), and the next takes over if the first leaves.
+
 ### Changing and removing
 
 | Method | Returns | Description |
 |---|---|---|
-| `set(properties)` | group | Assign properties to every member: `group.set({ color: 'red', bounce: 1 })` |
+| `set(properties)` | group | Assign the same properties to **every** member. To change one member, use its name or index: `group.player.color = 'red'`. |
+| `visible` | boolean | `true` when every member is visible. Setting it shows or hides them all. |
+| `show()`, `hide()` | group | Show or hide every member |
+| `disabled` | boolean | `true` when every member is [disabled](#turning-an-object-off). Setting it turns them all off or on. |
 | `destroyAll()` | group | Destroy every member |
 | `draw()` | group | Draw the members now, sorted by `depth` |
+
+```js
+coins.set({ color: 'gold', bounce: 0.8 });   // every coin is gold and bouncy
+```
+
+`set()` always means "set these on every member". (In power5.cc, patches and panels use `set(name, value)` to set one thing by name; a group's `set()` doesn't work that way.)
 
 ### Group collisions
 
@@ -392,6 +483,7 @@ The same as for a single object, but they apply to **every** member, including o
 
 | Method | Returns | Description |
 |---|---|---|
+| `on(event, target, fn)`, `once(...)`, `off(...)` | group | [Events](#events) for every member: `fn(member, ...)` |
 | `onCollide(target, fn)` | group | `fn(member, other)` once, when touching starts |
 | `onCollideEnd(target, fn)` | group | `fn(member, other)` once, when touching stops |
 | `whileTouching(target, fn)` | group | `fn(member, other)` every frame while touching |
@@ -469,7 +561,7 @@ If your sketch declares its own `let world`, your variable is used instead of th
 | `pin(obj, x, y, options)` | GameLink | Pin an object to a point in the world. See [Joints](#joints). |
 | `objectsAt(x, y)` | array | Objects under a point (world coordinates) |
 | `raycast(x1, y1, x2, y2, width)` | array | Objects crossed by a line, nearest to `(x1, y1)` first. `width` defaults to `1`. |
-| `clear()` | world | Destroy every object and link. Groups keep their settings and collision rules. |
+| `clear()` | world | **Start over:** destroy every object and link, walls and [kept](#scenes-loadscene) objects too. Groups keep their settings and collision rules. See [Starting over](#starting-over). |
 | `makeCurrent()` | world | Make this the current world: new objects go into it, it runs automatically, and the global `world` refers to it |
 
 ### More than one world
@@ -656,7 +748,7 @@ new Mochi(x, y, options)        // size 48
 | `naps` | `true` | Get sleepy after sitting still for 6 seconds |
 | `cheeks` | `true` | Draw pink cheeks |
 
-Mochi has `fixedRotation: true` and rounded corners by default, so it stays upright.
+Mochi has `fixedRotation: true` and rounded corners by default, so it stays upright. Like any GameObject, everything can also go in one object: `new Mochi({ x: 200, y: 100, size: 40, mood: 'sleepy' })`.
 
 ### Mochi properties
 
@@ -703,8 +795,12 @@ To draw something extra, like a hat, override `drawShape(p)`, call `super.drawSh
 | `GameObjects.world` | The current world (the same as the global `world`) |
 | `GameObjects.currentWorld` | The current world |
 | `GameObjects.Matter` | The Matter.js library |
-| `GameObjects.version` | `'0.1.0'` |
-| `GameObjects.GameWorld`, `.GameObject`, `.GameGroup`, `.GameCamera`, `.GameLink` | The classes |
+| `GameObjects.version` | `'0.2.0'` |
+| `GameObjects.GameWorld`, `.GameObject`, `.GameGroup`, `.GameCamera`, `.GameLink`, `.Mochi` | The classes |
+| `GameObjects.loadScene(scene)` | The same as the global [`loadScene()`](#scenes-loadscene) |
+| `GameObjects.scenes` | Scene files handed to `loadScene()` without fetching: `GameObjects.scenes['scenes/level1.scene.json'] = text` |
+| `GameObjects.eventsOf(cls)`, `GameObjects.propertiesOf(cls)` | Every [event](#events-as-data) or [property](#properties-as-data) a class declares, its parents' included. Work for `GameWorld` too. |
+| `GameObjects.sceneTools` | `make(line, where)` and `findClass(name)`, for scene editors |
 
 ```js
 let sheet = await loadImage('hero.png');
@@ -713,9 +809,192 @@ let run = GameObjects.spriteSheet(sheet, 48, 48, 4, 4);   // frames 4, 5, 6, 7
 
 ---
 
+## Events
+
+Things that happen to an object are **events**. Collisions are events, and your own classes can add more.
+
+| Event | When | Handler |
+|---|---|---|
+| `'collide'` | the object starts touching the target | `fn(me, other)`, once |
+| `'collideEnd'` | it stops touching the target | `fn(me, other)`, once |
+| `'touching'` | while it touches the target | `fn(me, other)`, every frame |
+
+Event names are lowerCamel and have no "on" in front.
+
+### on(), off() and once()
+
+GameObject and GameGroup both have these. The target is optional (see [Collision targets](#collision-targets-and-callbacks)).
+
+| Method | Returns | Description |
+|---|---|---|
+| `on(event, target, fn)`, `on(event, fn)` | object | Run `fn` every time the event happens. An event can have many handlers. |
+| `once(event, target, fn)`, `once(event, fn)` | object | The same, but only the first time |
+| `off(event)` | object | Take off every handler for the event |
+| `off(event, fn)` | object | Take off that handler |
+| `off(event, target)`, `off(event, target, fn)` | object | Take off the handlers for that target |
+| `emit(event, ...args)` | object | Fire an event (GameObject only, see below) |
+
+```js
+player.on('collide', coins, (me, coin) => {
+  coin.destroy();
+  gameManager.addScore(1);
+});
+player.once('collide', lava, () => player.say('Ouch!'));
+player.off('collide', coins);
+```
+
+`onCollide(target, fn)`, `onCollideEnd(target, fn)` and `whileTouching(target, fn)` are shortcuts for `on('collide', ...)`, `on('collideEnd', ...)` and `on('touching', ...)`.
+
+A misspelled event name never fires, so `on()` checks it against the events the class declares, and prints a hint once: `GameObjects: Robot has no event 'colide'. Did you mean 'collide'?` For a group, the check waits a frame, so its members exist by then.
+
+Handlers don't run while an object is [disabled](#turning-an-object-off).
+
+### Your own events: emit()
+
+A class of yours can have events of its own. Declare them in `static events` (see the next section), fire them with `this.emit(event, ...args)`, and every handler hooked up with `on()` runs as `fn(me, ...args)`. Handlers on the object's groups run too.
+
+```js
+class Robot extends GameObject {
+  static events = {
+    defeated: { label: 'Is defeated', args: ['me', 'by'], help: 'Runs when {me} runs out of health.' },
+  };
+  hit(by) {
+    this.data.hp -= 1;
+    if (this.data.hp <= 0) this.emit('defeated', by);
+  }
+}
+
+robot.on('defeated', (me, by) => {
+  me.destroy();
+  gameManager.addScore(10);
+});
+```
+
+With a target, `on(event, target, fn)` runs only when the first argument after `me` is that object (or a member of that group).
+
+### Events as data
+
+Every class lists its events in a `static events` object, keyed by event name. Editors like power5.cc read it for their Events panel and autocomplete. GameObject's own:
+
+```js
+static events = {
+  collide:    { label: 'Starts touching', args: ['me', 'other'], target: true, help: 'Runs once when {me} starts touching {with}.', verb: 'Hits' },
+  collideEnd: { label: 'Stops touching',  args: ['me', 'other'], target: true, help: 'Runs once when {me} stops touching {with}.', verb: 'Leaves' },
+  touching:   { label: 'While touching',  args: ['me', 'other'], target: true, help: 'Runs every frame while {me} is touching {with}.', verb: 'Touches' },
+};
+```
+
+| Key | Meaning |
+|---|---|
+| `label` | A short description for a menu |
+| `args` | The names of the handler's arguments |
+| `target` | `true` if the event takes a target ("with") |
+| `help` | A sentence explaining it. `{me}` is the object and `{with}` is the target. |
+| `verb` | A word for it in a sentence ("player Hits coin") |
+
+`GameObject.eventsOf(Robot)` returns every event of a class, walking up the class chain: Robot's own, plus GameObject's. A subclass's entry wins over its parent's.
+
+---
+
+## Properties as data
+
+GameObject, Mochi and GameWorld list their settable properties in `static properties`, so editors can build panels for them. Each entry says what kind of value it is:
+
+```js
+static properties = {
+  bounce: { kind: 'number', label: 'Bounce', min: 0, max: 1, step: 0.05, def: 0.2, help: 'How bouncy it is ...' },
+  isStatic: { kind: 'bool', label: 'Static', def: false, help: '...' },
+  // ...
+};
+```
+
+| `kind` | Value |
+|---|---|
+| `'number'` | a number, with optional `min`, `max` and `step` |
+| `'bool'` | `true` or `false` |
+| `'color'` | a color |
+| `'select'` | one of `options` (an array) |
+| `'text'` | a string |
+| `'angle'` | an angle: panels show degrees, and code uses `angleMode()` |
+
+Every entry also has `label`, `def` (the default) and `help`. GameObject declares `name`, `x`, `y`, `width`, `height`, `size`, `rotation`, `color`, `stroke`, `strokeWeight`, `opacity`, `label`, `labelColor`, `labelSize`, `depth`, `flipX`, `flipY`, `visible`, `bounce`, `friction`, `airFriction`, `density`, `isStatic`, `isSensor`, `fixedRotation`, `disabled`, `draggable`, `keep`, `lifespan` and `showRotation`. Mochi adds `mood`, `walkSpeed`, `jumpPower`, `reactions`, `naps` and `cheeks`, and changes some defaults. GameWorld declares `gravityX`, `gravityY`, `timeScale`, `background`, `paused` and `debug`.
+
+`GameObject.propertiesOf(Mochi)` returns every property of a class, its parents' included. Your own classes can declare theirs the same way.
+
+---
+
+## Scenes: loadScene()
+
+A scene is a JSON file that lists the objects in a level and where they are. Keep them in a `scenes` folder: `scenes/level1.scene.json`.
+
+```json
+{
+  "width": 640,
+  "height": 360,
+  "objects": [
+    { "type": "GameObject", "name": "ground", "x": 320, "y": 345, "width": 640, "height": 30, "isStatic": true },
+    { "type": "Robot", "name": "robot1", "x": 120, "y": 100, "data.hp": 3,
+      "events": [{ "on": "collide", "with": "Coin", "call": "collectCoin" }] },
+    { "type": "Mochi", "name": "player", "x": 60, "y": 300, "keep": true }
+  ]
+}
+```
+
+- **`type`** is a class: `GameObject`, `Mochi`, or a class of your sketch that extends GameObject. A class of yours is made with `new Robot(x, y)`.
+- **`name`** lets code find the object: `level.robot1`.
+- **Every other key** is a property set on the object after it's made. Dotted keys set nested fields: `"data.hp": 3` sets `obj.data.hp`.
+- **Angles are always degrees** in a scene file (`"rotation": 90`), whatever the sketch's `angleMode()`.
+- **`events`** hook up handlers: `on` is the [event](#events), `with` (optional) is what it's with, and `call` is the name of a function in your sketch. The function is looked up by name when the event fires, and runs as `collectCoin(me, other)`. `with` can be an object in the scene by name, a class (`Coin`: any coin), or a GameObject or GameGroup variable of your sketch; `"a, b"` matches either.
+
+Loading:
+
+```js
+let level;
+
+async function setup() {                  // p5 2.x: setup() can wait
+  createCanvas(640, 360);
+  level = await loadScene('level1');      // fetches scenes/level1.scene.json
+  level.robot1.color = 'red';
+}
+```
+
+| Call | Returns |
+|---|---|
+| `loadScene(data)` | A GameGroup, right away, built from a scene object |
+| `loadScene('level1')` | A Promise of the GameGroup. It fetches `scenes/level1.scene.json` (a path ending in `.json` is used as it is). In p5 1.x, use `loadScene('level1').then(level => { ... })`. |
+
+The group has the scene's objects, [by name](#members-by-name), and its `name` is the scene's name (`'level1'`).
+
+**What loadScene() clears:** it removes every object already in the world first, so each scene starts fresh, except objects with `keep = true` and the walls from `world.addWalls()`. A kept object whose name is in the new scene is reused: it's moved to the scene's spot, stopped, and given that scene's events, instead of a second one being made. That's how a player carries from level to level:
+
+```js
+player.keep = true;
+level = await loadScene('level2');   // the same player, at level 2's start
+```
+
+**Handing it files:** if `GameObjects.scenes[path]` has the file's text (or the scene object), `loadScene()` uses it straight away, without fetching, and returns the group right away. power5.cc does this: `GameObjects.scenes['scenes/level1.scene.json'] = text`. `loadScene('level1')` finds it under `scenes/level1.scene.json`, `level1.scene.json` or `level1`.
+
+If something in a scene is wrong (a class that doesn't exist, a function that isn't there), that object or event is skipped and a message explains it once.
+
+## Starting over
+
+`world.clear()` is how to start over: it destroys every object and link in the world, walls and kept objects included. Groups you made stay, empty, with their settings and collision rules, so you can fill them again.
+
+```js
+function levelStarted(level) {
+  world.clear();
+  world.addWalls();
+  buildLevel(level);
+}
+```
+
+`loadScene()` does its own clearing, which spares kept objects and walls (see above).
+
+---
+
 ## Collision targets and callbacks
 
-The collision methods (`onCollide`, `onCollideEnd`, `whileTouching`, `isTouching`, `ignore`) take a **target**:
+The collision methods (`on('collide', ...)`, `onCollide`, `onCollideEnd`, `whileTouching`, `isTouching`, `ignore`) take a **target**:
 
 | Target | Meaning |
 |---|---|
@@ -853,3 +1132,19 @@ Names are all lowercase with no spaces. Every name with `gray` in it can also be
 | Browns | `cornsilk` `blanchedalmond` `bisque` `navajowhite` `wheat` `burlywood` `tan` `rosybrown` `sandybrown` `goldenrod` `darkgoldenrod` `peru` `chocolate` `saddlebrown` `sienna` `brown` `maroon` |
 | Whites | `white` `snow` `honeydew` `mintcream` `azure` `aliceblue` `ghostwhite` `whitesmoke` `seashell` `beige` `oldlace` `floralwhite` `ivory` `antiquewhite` `linen` `lavenderblush` `mistyrose` |
 | Greys and black | `gainsboro` `lightgray` `silver` `darkgray` `gray` `dimgray` `lightslategray` `slategray` `darkslategray` `black` |
+
+---
+
+## Changes in v0.2
+
+v0.2 makes GameObjects, ProControls and the power5.cc editor share one way of doing things. Most sketches keep working. These are the changes to check:
+
+- **Angles follow `angleMode()`** (the breaking change). `rotation`, `direction`, `rotationSpeed` and the `rotation` option used to be degrees always. Now they follow the sketch's `angleMode()`, like p5's `rotate()`, and p5 starts in radians. **Fix:** add `angleMode(DEGREES)` to `setup()` in any sketch that uses degrees. `angle` is still radians.
+- **`group[i] = obj` works** (it used to do nothing): see [Writing to a group by index](#writing-to-a-group-by-index).
+- **Members by name:** a group finds a member named `player` as `group.player`. A member whose name is one the group uses (`length`, `visible`, ...) isn't found that way, and a warning says so.
+- **New:** `on()`, `off()`, `once()` and `emit()` ([Events](#events)), `disabled` ([Turning an object off](#turning-an-object-off)), `show()` and `hide()`, `group.visible`, `group.disabled`, `size`, `keep`, [`loadScene()`](#scenes-loadscene), `static events` and `static properties`, `group.create({ ... })`.
+- **Draw order:** if ProControls is loaded, `ProControls.draw()` runs after the world is drawn and before `drawOnTop()`.
+- **Messages** all start with `GameObjects:`, say what to do, and are shown once.
+
+The v0.1 docs are kept at [docs/v0.1](docs/v0.1/getting-started.html). To stay on v0.1, keep `@v0.1` in your script line.
+

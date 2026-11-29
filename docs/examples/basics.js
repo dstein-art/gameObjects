@@ -6,6 +6,7 @@ let shapes;
 
 function setup() {
   createCanvas(800, 500);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
 
   // `world` is ready-made: objects in it are updated and drawn automatically.
 

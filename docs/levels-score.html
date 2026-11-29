@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-levels-score">
   <header class="topbar">
@@ -195,6 +195,7 @@ function loseLife() {
   world.paused = false;
 }
 </code></pre>
+<p><code>world.clear()</code> is the way to start over.</p>
 <blockquote>
 <p><strong>Watch out:</strong> <code>world.clear()</code> destroys <strong>everything</strong>, including walls from <code>world.addWalls()</code>. Make them again inside <code>gameStarted()</code> (or <code>levelStarted()</code>). Also make your groups <strong>once</strong> in <code>setup()</code>. <code>clear()</code> empties them, but they keep their settings and collision rules.</p>
 </blockquote>
@@ -276,6 +277,38 @@ if (player.y &gt; height + 100) gameManager.restartLevel();   // fell off the bo
 <p><strong>Tip:</strong> it's safe to call <code>startGame()</code>, <code>endLevel()</code>, <code>restartLevel()</code> and <code>endGame()</code> anywhere, even inside an <code>onCollide</code> callback. If the physics is in the middle of a step, the game manager waits until the step is over before building the next level.</p>
 </blockquote>
 <div class="demo" data-sketch="tile-levels" data-width="640" data-height="360" data-keys="1"></div>
+<h2 id="levels-from-scene-files">Levels from scene files</h2>
+<p>Instead of a text map, a level can be a <strong>scene file</strong>: a JSON file that lists every object, where it is and how it's set up. power5.cc makes them for you when you draw a level in its scene view. Keep them in a <code>scenes</code> folder, like <code>scenes/level1.scene.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;width&quot;: 640,
+  &quot;height&quot;: 360,
+  &quot;objects&quot;: [
+    { &quot;type&quot;: &quot;GameObject&quot;, &quot;name&quot;: &quot;ground&quot;, &quot;x&quot;: 320, &quot;y&quot;: 345, &quot;width&quot;: 640, &quot;height&quot;: 30, &quot;isStatic&quot;: true },
+    { &quot;type&quot;: &quot;Mochi&quot;, &quot;name&quot;: &quot;player&quot;, &quot;x&quot;: 60, &quot;y&quot;: 300, &quot;keep&quot;: true },
+    { &quot;type&quot;: &quot;GameObject&quot;, &quot;name&quot;: &quot;exit&quot;, &quot;x&quot;: 600, &quot;y&quot;: 300, &quot;isStatic&quot;: true, &quot;isSensor&quot;: true,
+      &quot;events&quot;: [{ &quot;on&quot;: &quot;collide&quot;, &quot;with&quot;: &quot;player&quot;, &quot;call&quot;: &quot;reachedExit&quot; }] }
+  ]
+}
+</code></pre>
+<p><strong><code>loadScene()</code></strong> builds it. It removes the objects from the last level first, and gives you back a group with the scene's objects, by name:</p>
+<pre><code class="language-js">let level;
+
+async function levelStarted(n) {
+  level = await loadScene('level' + n);   // scenes/level1.scene.json, level2...
+  world.camera.follow(level.player);
+}
+
+function reachedExit(me, other) {
+  gameManager.endLevel();
+}
+</code></pre>
+<ul>
+<li><strong><code>keep</code>:</strong> an object with <code>keep: true</code> (or <code>player.keep = true</code> in code) isn't removed. If the next scene has an object with the same name, the kept one moves there instead of a new one being made, so the player carries on from level to level. Walls from <code>world.addWalls()</code> are always kept.</li>
+<li><strong><code>events</code>:</strong> <code>"call": "reachedExit"</code> runs your sketch's <code>reachedExit(me, other)</code> function when the event happens.</li>
+<li><strong>Angles</strong> in scene files are always degrees.</li>
+<li><strong>p5 1.x:</strong> an <code>async function levelStarted()</code> works in both versions, but in p5 1.x <code>setup()</code> can't wait, so there use <code>loadScene('level1').then((l) =&gt; { level = l; })</code>.</li>
+</ul>
+<p>The <a href="api.html#scenes-loadscene">API reference</a> has the details.</p>
 <h2 id="putting-it-all-together">Putting it all together</h2>
 <p>A complete game usually has these parts:</p>
 <ol>
@@ -297,6 +330,6 @@ if (player.y &gt; height + 100) gameManager.restartLevel();   // fell off the bo
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

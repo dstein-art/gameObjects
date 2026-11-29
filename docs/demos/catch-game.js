@@ -7,6 +7,7 @@ let lives = 3;
 
 async function setup() {
   createCanvas(640, 360);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0.25;
   starImg = await loadImage('../assets/star.png');
   gameManager.highScore = getItem('catchBest') || 0; // remembered from last time

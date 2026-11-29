@@ -1,5 +1,5 @@
 /*!
- * GameObjects.js v0.1.0
+ * GameObjects.js v0.2.0
  * Physics-powered game objects for p5.js, built on Matter.js.
  * by David Stein — MIT License
  *
@@ -12,6 +12,14 @@
  *
  * Optional: if the sketch has a drawOnTop() function, it runs every frame
  * after all the game objects are drawn (for a score, messages, a HUD).
+ * Each frame draws the world, then ProControls (if it's loaded), then drawOnTop().
+ *
+ * Angles (rotation, direction, rotationSpeed) follow p5's angleMode(): radians
+ * unless the sketch calls angleMode(DEGREES). obj.angle is always radians.
+ *
+ * Events: obj.on('collide', target, fn), off(), once(), emit(). Classes list
+ * their events and settable properties as data (static events, static properties).
+ * Scenes: loadScene(data) or await loadScene('level1') → a GameGroup of the level.
  *
  * Core classes:
  *   GameWorld   — the physics world (gravity, camera, walls, joints, drawing)
@@ -25,7 +33,7 @@
 
   if (typeof global.Matter === 'undefined') {
     throw new Error(
-      'GameObjects.js needs Matter.js. Add this line BEFORE gameobjects.js in your index.html:\n' +
+      "GameObjects: Matter.js isn't loaded. Add this line BEFORE gameobjects.js in your index.html:\n" +
         '<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>'
     );
   }
@@ -44,14 +52,99 @@
     p: null, // the p5 instance we draw with
     world: null, // the current GameWorld
     manager: null, // the GameManager (score, levels, game start and end)
-    version: '0.1.0',
+    version: '0.2.0',
   };
 
   function getP5() {
-    if (lib.p) return lib.p;
+    // a global-mode sketch is p5.instance (in p5 1.x the instance seen at 'init'
+    // isn't always the one setup() runs on); instance mode uses the one we're drawn by
     if (global.p5 && global.p5.instance) return global.p5.instance;
+    if (lib.p) return lib.p;
     return null;
   }
+
+  // ---------------------------------------------------------------------------
+  // Messages: every warning reads "GameObjects: what went wrong. What to do."
+  // and is shown only once, even if the code that causes it runs every frame.
+  // ---------------------------------------------------------------------------
+  let warned = new Set();
+  function warnOnce(key, message) {
+    if (warned.has(key)) return;
+    warned.add(key);
+    console.warn('GameObjects: ' + message);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Angles follow the sketch's angleMode(): radians unless the sketch calls
+  // angleMode(DEGREES). It's read every time, so changing it mid-sketch works.
+  // obj.angle is always radians, whatever the mode.
+  // ---------------------------------------------------------------------------
+  function usesDegrees() {
+    let p = getP5();
+    if (!p) return false; // p5's default is RADIANS
+    let mode = typeof p._angleMode === 'string' ? p._angleMode : null; // p5 1.x
+    if (mode === null && typeof p.angleMode === 'function') {
+      try {
+        mode = p.angleMode(); // p5 2.x: angleMode() with no arguments returns the mode
+      } catch (e) {
+        mode = null;
+      }
+    }
+    return mode === 'degrees';
+  }
+  function toRadians(a) { return usesDegrees() ? a / DEG : a; }
+  function fromRadians(rad) { return usesDegrees() ? rad * DEG : rad; }
+
+  // ---------------------------------------------------------------------------
+  // Declarations: classes list their events and properties as data
+  // (static events = {...}, static properties = {...}). These walk the class
+  // chain, so a subclass gets its parents' entries, and its own entries win.
+  // ---------------------------------------------------------------------------
+  function declared(cls, key) {
+    if (cls && typeof cls !== 'function') cls = cls.constructor; // an instance works too
+    let chain = [];
+    for (let c = cls; c && c !== Function.prototype; c = Object.getPrototypeOf(c)) chain.unshift(c);
+    let out = {};
+    for (let c of chain) {
+      if (Object.prototype.hasOwnProperty.call(c, key) && c[key] && typeof c[key] === 'object') {
+        Object.assign(out, c[key]);
+      }
+    }
+    return out;
+  }
+
+  // How many single-letter edits turn a into b (for "Did you mean ...?")
+  function editDistance(a, b) {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        let keep = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = keep;
+      }
+    }
+    return row[b.length];
+  }
+
+  // The closest name in a list, or null if nothing is close
+  function closestName(name, names) {
+    let plain = String(name).replace(/^on(?=[A-Z])/, ''); // onCollide → Collide
+    plain = plain.charAt(0).toLowerCase() + plain.slice(1);
+    let best = null;
+    let bestD = Infinity;
+    for (let n of names) {
+      let d = Math.min(editDistance(String(name).toLowerCase(), n.toLowerCase()), editDistance(plain, n));
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    return bestD <= Math.max(2, Math.floor(String(name).length / 3)) ? best : null;
+  }
+
+  let IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
   function currentWorld() {
     if (!lib.world) new GameWorld(); // makes itself current
@@ -95,8 +188,9 @@
       let isMethod = typeof d.value === 'function' && typeof obj[name] !== 'function';
       if (!isProperty && !isMethod) continue;
       let what = isProperty ? 'property' : 'method';
-      console.warn(
-        `GameObjects: class ${cls.name || '(your class)'} has its own "${name}", which hides GameObject's ` +
+      warnOnce(
+        'hides:' + (cls.name || '') + ':' + name,
+        `class ${cls.name || '(your class)'} has its own "${name}", which hides GameObject's ` +
           `built-in ${name} ${what}, so changing it won't do anything. ` +
           `Give yours a different name (for example my${name[0].toUpperCase() + name.slice(1)}), ` +
           `or set the built-in one in the constructor after super(): this.${name} = ...`
@@ -128,8 +222,8 @@
     if (freeBits.length) return freeBits.pop();
     if (nextBit > 30) {
       throw new Error(
-        'GameObjects: too many ignore() rules at once. Up to 30 objects or groups can use ignore() ' +
-          'at the same time. Tip: put the objects in a GameGroup and call ignore() on the group, ' +
+        'GameObjects: too many ignore() rules at once (up to 30 objects or groups can use ignore() at the same time). ' +
+          'Put the objects in a GameGroup and call ignore() on the group, ' +
           'for example ship.ignore(bullets) instead of bullet.ignore(ship) for every bullet.'
       );
     }
@@ -198,7 +292,7 @@
         frictionAir: options.airFriction ?? 0, // nothing slows down unless you ask for it
         isStatic: !!options.isStatic,
         isSensor: !!options.isSensor,
-        angle: (options.rotation ?? 0) / DEG,
+        angle: options.angle ?? toRadians(options.rotation ?? 0), // rotation follows angleMode(); angle is radians
       };
       if (options.density !== undefined) bodyOpts.density = options.density;
       if (options.cornerRadius && this.shape === 'box') {
@@ -258,17 +352,19 @@
       this._anim = null; // { name, frames, frameDelay, loop, index, counter, playing }
 
       // ---- game logic ----
-      this.name = options.name ?? '';
-      this.lifespan = options.lifespan ?? Infinity; // frames until auto-destroy
-      this.draggable = !!options.draggable;
-      this.destroyed = false;
-      this.data = options.data || {}; // free space for your own stuff (score, hp, ...)
-
       this._groups = new Set();
       this._touching = new Set();
       this._handlers = [];
       this._bit = 0;
       this._ignores = new Set();
+      this._disabled = null; // while disabled: what to give back when it's turned on again
+
+      this._name = options.name ?? '';
+      this.lifespan = options.lifespan ?? Infinity; // frames until auto-destroy
+      this.draggable = !!options.draggable;
+      this.keep = !!options.keep; // loadScene() leaves it in the world
+      this.destroyed = false;
+      this.data = options.data || {}; // free space for your own stuff (score, hp, ...)
 
       if (options.fixedRotation) this.fixedRotation = true;
 
@@ -277,7 +373,23 @@
         let gs = Array.isArray(options.group) ? options.group : [options.group];
         gs.forEach((g) => g.add(this));
       }
+      if (options.disabled) this.disabled = true;
     }
+
+    // ---------------- name ----------------
+    /** A name, so code can find it: group.player when it's in a group (and world.objects.player). */
+    get name() { return this._name; }
+    set name(v) {
+      let old = this._name;
+      this._name = v ?? '';
+      if (old !== this._name) for (let g of this._groups) g._renamed(this, old);
+    }
+
+    // ---------------- showing and hiding ----------------
+    /** Show the object (visible = true). */
+    show() { this.visible = true; return this; }
+    /** Hide the object (visible = false). It still moves and collides; use disabled to freeze it too. */
+    hide() { this.visible = false; return this; }
 
     // ---------------- position & rotation ----------------
     get x() { return this.body.position.x; }
@@ -296,39 +408,58 @@
     // Big jumps are treated as teleports.
     _place(x, y) {
       let b = this.body;
-      let slide = b.isStatic && Math.hypot(x - b.position.x, y - b.position.y) < 50;
+      let slide = b.isStatic && !this._disabled && Math.hypot(x - b.position.x, y - b.position.y) < 50;
       Body.setPosition(b, { x, y }, slide);
       if (slide) this.world._movedStatics.add(this);
     }
 
     _turn(rad) {
       let b = this.body;
-      let slide = b.isStatic && Math.abs(rad - b.angle) < 0.5;
+      let slide = b.isStatic && !this._disabled && Math.abs(rad - b.angle) < 0.5;
       Body.setAngle(b, rad, slide);
       if (slide) this.world._movedStatics.add(this);
     }
 
-    /** Rotation in DEGREES (0 = pointing right, clockwise is positive). */
-    get rotation() { return this.body.angle * DEG; }
-    set rotation(deg) { this._turn(deg / DEG); }
+    /**
+     * Rotation in the sketch's angleMode(): radians unless you call
+     * angleMode(DEGREES) in setup(). 0 = pointing right, clockwise is positive.
+     */
+    get rotation() { return fromRadians(this.body.angle); }
+    set rotation(a) { this._turn(toRadians(a)); }
 
-    /** Rotation in RADIANS. */
+    /** Rotation in RADIANS, whatever the angleMode(). */
     get angle() { return this.body.angle; }
     set angle(rad) { this._turn(rad); }
 
-    /** Spin speed in degrees per frame. */
-    get rotationSpeed() { return Body.getAngularVelocity(this.body) * DEG; }
-    set rotationSpeed(degPerFrame) { Body.setAngularVelocity(this.body, degPerFrame / DEG); }
+    /** Spin speed per frame, in the sketch's angleMode() (radians or degrees per frame). */
+    get rotationSpeed() { return fromRadians(this._getSpin()); }
+    set rotationSpeed(a) { this._setSpin(toRadians(a)); }
 
     /** Turn to face a point (or another GameObject). */
     lookAt(x, y) {
       if (x instanceof GameObject) ({ x, y } = x);
-      this.rotation = Math.atan2(y - this.y, x - this.x) * DEG;
-      Body.setAngularVelocity(this.body, 0);
+      this.angle = Math.atan2(y - this.y, x - this.x);
+      this._setSpin(0);
       return this;
     }
 
+    // Velocity and spin, by way of these so that a disabled object keeps the
+    // values code gives it and gets them back when it's turned on again.
+    _getVel() { return this._disabled ? this._disabled.velocity : this.body.velocity; }
+    _setVel(vx, vy) {
+      if (this._disabled) this._disabled.velocity = { x: vx, y: vy };
+      else Body.setVelocity(this.body, { x: vx, y: vy });
+    }
+    _getSpin() { return this._disabled ? this._disabled.spin : Body.getAngularVelocity(this.body); }
+    _setSpin(v) {
+      if (this._disabled) this._disabled.spin = v;
+      else Body.setAngularVelocity(this.body, v);
+    }
+
     // ---------------- size ----------------
+    /** The width; setting it sets the width and the height (good for squares, circles and Mochi). */
+    get size() { return this._w; }
+    set size(v) { this.setSize(v, v); }
     get width() { return this._w; }
     set width(v) { this.setSize(v, this.shape === 'box' || this.shape === 'custom' ? this._h : v); }
     get height() { return this._h; }
@@ -351,29 +482,31 @@
     }
 
     // ---------------- movement ----------------
-    get velocityX() { return this.body.velocity.x; }
-    set velocityX(v) { Body.setVelocity(this.body, { x: v, y: this.body.velocity.y }); }
-    get velocityY() { return this.body.velocity.y; }
-    set velocityY(v) { Body.setVelocity(this.body, { x: this.body.velocity.x, y: v }); }
+    get velocityX() { return this._getVel().x; }
+    set velocityX(v) { this._setVel(v, this._getVel().y); }
+    get velocityY() { return this._getVel().y; }
+    set velocityY(v) { this._setVel(this._getVel().x, v); }
 
     /** Set velocity in pixels per frame. */
     setVelocity(vx, vy) {
-      Body.setVelocity(this.body, { x: vx, y: vy });
+      this._setVel(vx, vy);
       return this;
     }
 
     /** Current speed in pixels per frame. */
-    get speed() { return Body.getSpeed(this.body); }
+    get speed() { let v = this._getVel(); return Math.hypot(v.x, v.y); }
     set speed(s) {
-      let dir = this.direction / DEG;
+      let v = this._getVel();
+      let dir = Math.atan2(v.y, v.x);
       this.setVelocity(Math.cos(dir) * s, Math.sin(dir) * s);
     }
 
-    /** Direction of travel in degrees. */
-    get direction() { return Math.atan2(this.velocityY, this.velocityX) * DEG; }
-    set direction(deg) {
+    /** Direction of travel, in the sketch's angleMode() (radians unless angleMode(DEGREES)). */
+    get direction() { let v = this._getVel(); return fromRadians(Math.atan2(v.y, v.x)); }
+    set direction(a) {
       let s = this.speed;
-      this.setVelocity(Math.cos(deg / DEG) * s, Math.sin(deg / DEG) * s);
+      let rad = toRadians(a);
+      this.setVelocity(Math.cos(rad) * s, Math.sin(rad) * s);
     }
 
     /** Add to the current velocity (an instant nudge, ignores mass). */
@@ -412,8 +545,8 @@
     }
 
     stop() {
-      Body.setVelocity(this.body, { x: 0, y: 0 });
-      Body.setAngularVelocity(this.body, 0);
+      this._setVel(0, 0);
+      this._setSpin(0);
       return this;
     }
 
@@ -423,16 +556,37 @@
     }
 
     // ---------------- physical properties ----------------
-    get bounce() { return this.body.restitution; }
-    set bounce(v) { this.body.restitution = v; }
-    get friction() { return this.body.friction; }
-    set friction(v) { this.body.friction = v; }
+    // While disabled, a moving object is held as a static body, and Matter keeps
+    // its real bounce, friction, mass and density in body._original.
+    _real() { return this._disabled && this.body._original ? this.body._original : this.body; }
+    get bounce() { return this._real().restitution; }
+    set bounce(v) { this._real().restitution = v; }
+    get friction() { return this._real().friction; }
+    set friction(v) { this._real().friction = v; }
     get airFriction() { return this.body.frictionAir; }
     set airFriction(v) { this.body.frictionAir = v; }
-    get density() { return this.body.density; }
-    set density(v) { this._changeMass(() => Body.setDensity(this.body, v)); }
-    get mass() { return this.body.mass; }
-    set mass(v) { this._changeMass(() => Body.setMass(this.body, v)); }
+    get density() {
+      let d = this._disabled;
+      if (d && d.density !== undefined) return d.density;
+      return this._real().density;
+    }
+    set density(v) {
+      if (this._disabled && this.body._original) {
+        this._disabled.density = v; // applied when it's turned on again
+        delete this._disabled.mass;
+      } else this._changeMass(() => Body.setDensity(this.body, v));
+    }
+    get mass() {
+      let d = this._disabled;
+      if (d && d.mass !== undefined) return d.mass;
+      return this._real().mass;
+    }
+    set mass(v) {
+      if (this._disabled && this.body._original) {
+        this._disabled.mass = v; // applied when it's turned on again
+        delete this._disabled.density;
+      } else this._changeMass(() => Body.setMass(this.body, v));
+    }
 
     // Change the mass and keep the saved inertia (how hard it is to spin) right.
     // While fixedRotation is on the body's inertia is Infinity, so instead of
@@ -449,20 +603,28 @@
     }
 
     /** Static objects never move (floors, walls, platforms). */
-    get isStatic() { return this.body.isStatic; }
+    get isStatic() { return this._disabled ? this._disabled.isStatic : this.body.isStatic; }
     set isStatic(v) {
+      if (this._disabled) {
+        this._disabled.isStatic = !!v; // used when it's turned on again
+        return;
+      }
       Body.setStatic(this.body, !!v);
       if (!v && this._fixedRotation) Body.setInertia(this.body, Infinity);
     }
 
     /** Sensors detect touches but nothing bounces off them (coins, goals, triggers). */
-    get isSensor() { return this.body.isSensor; }
-    set isSensor(v) { this.body.isSensor = !!v; }
+    get isSensor() { return this._disabled ? this._disabled.isSensor : this.body.isSensor; }
+    set isSensor(v) {
+      if (this._disabled) this._disabled.isSensor = !!v;
+      else this.body.isSensor = !!v;
+    }
 
     /** When true the object never spins (great for players). */
     get fixedRotation() { return !!this._fixedRotation; }
     set fixedRotation(v) {
       this._fixedRotation = !!v;
+      if (this._disabled) return; // set on the body when it's turned on again
       if (v) {
         Body.setAngularVelocity(this.body, 0);
         Body.setInertia(this.body, Infinity);
@@ -471,6 +633,46 @@
       }
     }
 
+    /**
+     * A disabled object is frozen where it is and takes no part in collisions:
+     * nothing hits it and it hits nothing. Its update() doesn't run, it can't be
+     * dragged and its events don't fire, but it's still drawn. Turned on again,
+     * it gets back its own physics settings and the velocity and spin it had.
+     */
+    get disabled() { return !!this._disabled; }
+    set disabled(v) {
+      v = !!v;
+      if (v === !!this._disabled || this.destroyed) return;
+      let b = this.body;
+      if (v) {
+        this._disabled = {
+          isStatic: b.isStatic,
+          isSensor: b.isSensor,
+          filter: Object.assign({}, b.collisionFilter),
+          velocity: { x: b.velocity.x, y: b.velocity.y },
+          spin: b.angularVelocity,
+          size: [this._w, this._h],
+        };
+        if (this.world._drag && this.world._drag.obj === this) this.world._endDrag();
+        if (!b.isStatic) Body.setStatic(b, true); // frozen in place
+        b.collisionFilter = { group: 0, category: this._disabled.filter.category, mask: 0 }; // collides with nothing
+      } else {
+        let d = this._disabled;
+        this._disabled = null;
+        b.collisionFilter = d.filter;
+        b.isSensor = d.isSensor;
+        if (!d.isStatic) {
+          Body.setStatic(b, false);
+          if (d.size[0] !== this._w || d.size[1] !== this._h) this._changeMass(() => Body.setDensity(b, b.density));
+          if (d.density !== undefined) this.density = d.density;
+          if (d.mass !== undefined) this.mass = d.mass;
+          if (this._fixedRotation) Body.setInertia(b, Infinity);
+          else Body.setInertia(b, this._inertia);
+          Body.setVelocity(b, d.velocity);
+          Body.setAngularVelocity(b, this._fixedRotation ? 0 : d.spin);
+        }
+      }
+    }
     /**
      * Set the fill color, with the same arguments as p5's fill():
      *   obj.fill('red')   obj.fill(255, 0, 0)   obj.fill(0, 128)   obj.fill(null)
@@ -482,25 +684,34 @@
       return this;
     }
 
-    // ---------------- collisions ----------------
+    // ---------------- events ----------------
     /**
-     * Run fn(thisObject, otherObject) when this object starts touching target.
-     * target can be a GameObject, a GameGroup, or left out (= anything).
+     * Run fn when an event happens: obj.on('collide', coins, (me, other) => {...})
+     * The target (a GameObject or GameGroup) is optional: leave it out for "anything".
+     * Events: 'collide', 'collideEnd', 'touching', and any your class declares
+     * in static events and fires with emit().
      */
-    onCollide(target, fn) { return this._on('start', target, fn); }
-    /** Run fn(thisObject, otherObject) when this object stops touching target. */
-    onCollideEnd(target, fn) { return this._on('end', target, fn); }
-    /** Run fn(thisObject, otherObject) every frame while touching target. */
-    whileTouching(target, fn) { return this._on('active', target, fn); }
-
-    _on(type, target, fn) {
-      if (typeof target === 'function') {
-        fn = target;
-        target = null;
-      }
-      this._handlers.push({ type, target, fn });
+    on(event, target, fn) { return addHandler(this, event, target, fn, false); }
+    /** Like on(), but the handler runs only once. */
+    once(event, target, fn) { return addHandler(this, event, target, fn, true); }
+    /**
+     * Take handlers off: off('collide') takes them all off, off('collide', fn)
+     * one handler, off('collide', target) the ones for that target.
+     */
+    off(event, target, fn) { return removeHandlers(this, event, target, fn); }
+    /** Fire an event of your own: this.emit('defeated', by) runs every on('defeated', fn) handler as fn(this, by). */
+    emit(event, ...args) {
+      if (this.destroyed || this._disabled) return this;
+      fireEvent(this, event, args);
       return this;
     }
+
+    /** Shortcut for on('collide', target, fn): fn(me, other) runs when it starts touching target. */
+    onCollide(target, fn) { return this.on('collide', target, fn); }
+    /** Shortcut for on('collideEnd', target, fn): fn(me, other) runs when it stops touching target. */
+    onCollideEnd(target, fn) { return this.on('collideEnd', target, fn); }
+    /** Shortcut for on('touching', target, fn): fn(me, other) runs every frame while touching target. */
+    whileTouching(target, fn) { return this.on('touching', target, fn); }
 
     /** true if touching target right now (GameObject, GameGroup, or anything if left out). */
     isTouching(target) {
@@ -572,7 +783,12 @@
     playAnimation(name, restart = false) {
       let a = this._animations[name];
       if (!a) {
-        console.warn(`GameObjects: no animation called "${name}"`);
+        let have = Object.keys(this._animations);
+        warnOnce(
+          'anim:' + name,
+          `there's no animation called "${name}". ` +
+            (have.length ? `Use one of: ${have.join(', ')}.` : 'Add it first with addAnimation(name, frames).')
+        );
         return this;
       }
       if (this._anim && this._anim.name === name && !restart) {
@@ -688,9 +904,173 @@
     /** Remove from the world and from every group. */
     destroy() {
       if (this.destroyed) return;
+      if (this._disabled) this.disabled = false; // give the body back as it was
       this.destroyed = true;
       this.world._removeObject(this);
     }
+
+    /** Every event a class declares (its own and its parents'): GameObject.eventsOf(Robot) */
+    static eventsOf(cls = this) { return declared(cls, 'events'); }
+    /** Every property a class declares for editors and panels: GameObject.propertiesOf(Mochi) */
+    static propertiesOf(cls = this) { return declared(cls, 'properties'); }
+  }
+
+  // ---------------------------------------------------------------------------
+  // GameObject's events and properties, as data (power5.cc builds its Events
+  // panel, inspectors and autocomplete from these). A class of yours can add
+  // its own the same way: class Robot extends GameObject { static events = {...} }
+  // In help text, {me} is the object and {with} is the target.
+  // ---------------------------------------------------------------------------
+  GameObject.events = {
+    collide: {
+      label: 'Starts touching',
+      args: ['me', 'other'],
+      target: true,
+      help: 'Runs once when {me} starts touching {with}.',
+      verb: 'Hits',
+    },
+    collideEnd: {
+      label: 'Stops touching',
+      args: ['me', 'other'],
+      target: true,
+      help: 'Runs once when {me} stops touching {with}.',
+      verb: 'Leaves',
+    },
+    touching: {
+      label: 'While touching',
+      args: ['me', 'other'],
+      target: true,
+      help: 'Runs every frame while {me} is touching {with}.',
+      verb: 'Touches',
+    },
+  };
+
+  GameObject.properties = {
+    name: { kind: 'text', label: 'Name', def: '', help: 'A name, so code can find it: level.player, or group.player in a group.' },
+    x: { kind: 'number', label: 'X', step: 1, def: 0, help: 'Where its centre is, across, in pixels.' },
+    y: { kind: 'number', label: 'Y', step: 1, def: 0, help: 'Where its centre is, down, in pixels.' },
+    width: { kind: 'number', label: 'Width', min: 1, step: 1, def: 40, help: 'How wide it is, in pixels. For a circle, its diameter.' },
+    height: { kind: 'number', label: 'Height', min: 1, step: 1, def: 40, help: 'How tall it is, in pixels.' },
+    size: { kind: 'number', label: 'Size', min: 1, step: 1, def: 40, help: 'Sets the width and the height together.' },
+    rotation: { kind: 'angle', label: 'Rotation', step: 1, def: 0, help: 'Which way it points. 0 is to the right; it turns clockwise. In code it follows angleMode().' },
+    color: { kind: 'color', label: 'Color', def: null, help: 'The fill color. Left empty, each object gets a random pastel.' },
+    stroke: { kind: 'color', label: 'Outline', def: 0, help: 'The outline color, or none.' },
+    strokeWeight: { kind: 'number', label: 'Outline width', min: 0, max: 20, step: 0.5, def: 1, help: 'How thick the outline is.' },
+    opacity: { kind: 'number', label: 'Opacity', min: 0, max: 255, step: 1, def: 255, help: '255 is solid, 0 is invisible.' },
+    label: { kind: 'text', label: 'Label', def: '', help: 'Text drawn in the middle of it.' },
+    labelColor: { kind: 'color', label: 'Label color', def: 0, help: 'The color of the label.' },
+    labelSize: { kind: 'number', label: 'Label size', min: 4, max: 200, step: 1, def: 14, help: 'How big the label is.' },
+    depth: { kind: 'number', label: 'Depth', step: 1, def: 0, help: 'Higher depths are drawn on top.' },
+    flipX: { kind: 'bool', label: 'Flip across', def: false, help: 'Draws it mirrored left to right.' },
+    flipY: { kind: 'bool', label: 'Flip up and down', def: false, help: 'Draws it upside down.' },
+    visible: { kind: 'bool', label: 'Visible', def: true, help: 'Hidden objects still move and collide. Use disabled to freeze one too.' },
+    bounce: { kind: 'number', label: 'Bounce', min: 0, max: 1, step: 0.05, def: 0.2, help: 'How bouncy it is: 0 is no bounce, 1 bounces back as high.' },
+    friction: { kind: 'number', label: 'Friction', min: 0, max: 1, step: 0.05, def: 0, help: 'How much it grips what it slides on. 0 is like ice.' },
+    airFriction: { kind: 'number', label: 'Air friction', min: 0, max: 1, step: 0.01, def: 0, help: 'How quickly it slows down by itself. 0 never slows down.' },
+    density: { kind: 'number', label: 'Density', min: 0.0001, max: 1, step: 0.001, def: 0.001, help: 'How heavy it is for its size. Heavier objects push lighter ones.' },
+    isStatic: { kind: 'bool', label: 'Static', def: false, help: 'Static objects never move: floors, walls and platforms.' },
+    isSensor: { kind: 'bool', label: 'Sensor', def: false, help: 'Sensors notice touches but nothing bounces off them: coins, goals, triggers.' },
+    fixedRotation: { kind: 'bool', label: 'Never spins', def: false, help: 'Keeps it upright. Good for players.' },
+    disabled: { kind: 'bool', label: 'Disabled', def: false, help: 'Frozen in place: no collisions, no update(), no events. Still drawn.' },
+    draggable: { kind: 'bool', label: 'Draggable', def: false, help: 'Lets the player drag it with the mouse or a finger.' },
+    keep: { kind: 'bool', label: 'Keep when the next scene loads', def: false, help: 'loadScene() leaves it in the game instead of removing it.' },
+    lifespan: { kind: 'number', label: 'Lifespan', min: 0, step: 1, def: Infinity, help: 'Frames until it destroys itself. Empty means it lasts forever.' },
+    showRotation: { kind: 'bool', label: 'Show rolling', def: true, help: 'Circles draw a line from the centre, so you can see them roll.' },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Events — on(), off(), once() and emit(), shared by GameObject and GameGroup.
+  // A handler is { event, target, fn, once }. It runs as fn(me, ...args): for
+  // collisions that's fn(me, other). The target, if there is one, has to match
+  // the first argument (the other object, for collisions).
+  // ---------------------------------------------------------------------------
+  function addHandler(owner, event, target, fn, once) {
+    if (typeof target === 'function' && fn === undefined) {
+      fn = target;
+      target = null;
+    }
+    if (typeof event !== 'string' || !event) {
+      warnOnce('on-name', `on() needs an event name first, like on('collide', fn).`);
+      return owner;
+    }
+    if (typeof fn !== 'function') {
+      warnOnce('on-fn:' + event, `on('${event}', ...) needs a function to run. Pass one last, like on('${event}', (me, other) => { ... }).`);
+      return owner;
+    }
+    checkEventName(owner, event);
+    owner._handlers.push({ event, target: target ?? null, fn, once: !!once });
+    return owner;
+  }
+
+  function removeHandlers(owner, event, target, fn) {
+    if (typeof target === 'function' && fn === undefined) {
+      fn = target;
+      target = undefined;
+    }
+    owner._handlers = owner._handlers.filter(
+      (h) =>
+        !(
+          (event === undefined || h.event === event) &&
+          (target === undefined || h.target === target) &&
+          (fn === undefined || h.fn === fn)
+        )
+    );
+    return owner;
+  }
+
+  function targetMatches(t, other) {
+    return t === null || t === undefined || t === other || (t instanceof GameGroup && t.has(other));
+  }
+
+  function runHandlers(owner, me, event, args) {
+    let list = owner._handlers;
+    if (!list.length) return;
+    for (let h of list.slice()) {
+      if (h.event !== event || !targetMatches(h.target, args[0])) continue;
+      if (h.once) owner._handlers = owner._handlers.filter((x) => x !== h);
+      h.fn(me, ...args);
+    }
+  }
+
+  // the object's own handlers, then those of every group it's in
+  function fireEvent(obj, event, args) {
+    runHandlers(obj, obj, event, args);
+    for (let g of [...obj._groups]) runHandlers(g, obj, event, args);
+  }
+
+  // A misspelled event never fires, so on() checks the name against the events
+  // the class declares. A group can hold any class, so its names are checked a
+  // frame later, against every class of object in the world by then.
+  let pendingEventChecks = [];
+  function checkEventName(owner, event) {
+    if (owner instanceof GameObject) {
+      let events = declared(owner.constructor, 'events');
+      if (!(event in events)) warnUnknownEvent(owner.constructor.name || 'This object', event, Object.keys(events));
+    } else {
+      pendingEventChecks.push(event);
+    }
+  }
+  function runPendingEventChecks(world) {
+    if (!pendingEventChecks.length) return;
+    let names = new Set(Object.keys(declared(GameObject, 'events')));
+    let classes = new Set();
+    for (let o of world.objects._items) classes.add(o.constructor);
+    for (let c of classes) for (let n of Object.keys(declared(c, 'events'))) names.add(n);
+    for (let event of pendingEventChecks) {
+      if (!names.has(event)) warnUnknownEvent('no class of object in the game', event, [...names], true);
+    }
+    pendingEventChecks = [];
+  }
+  function warnUnknownEvent(who, event, names, plural) {
+    let near = closestName(event, names);
+    let has = plural ? `${who} has an event '${event}'.` : `${who} has no event '${event}'.`;
+    warnOnce(
+      'event:' + who + ':' + event,
+      has +
+        (near
+          ? ` Did you mean '${near}'?`
+          : ` ${plural ? 'The' : 'Its'} events are: ${names.join(', ')}. A class of yours can add its own in static events.`)
+    );
   }
 
   function pick(options, key, fallback) {
@@ -716,7 +1096,7 @@
 
   function linkIgnore(a, b) {
     if (!(b instanceof GameObject || b instanceof GameGroup)) {
-      throw new Error('GameObjects: ignore() needs a GameObject or a GameGroup');
+      throw new Error('GameObjects: ignore() was given something that isn\'t a game object. Pass a GameObject or a GameGroup, like ship.ignore(bullets).');
     }
     ensureBit(a);
     ensureBit(b);
@@ -746,36 +1126,38 @@
       category |= g._bit;
       for (let e of g._ignores) ignored |= e._bit;
     }
-    obj.body.collisionFilter.category = category || 1;
-    obj.body.collisionFilter.mask = 0x7fffffff & ~ignored;
+    // a disabled object keeps colliding with nothing: its filter waits until it's turned on
+    let filter = obj._disabled ? obj._disabled.filter : obj.body.collisionFilter;
+    filter.category = category || 1;
+    filter.mask = 0x7fffffff & ~ignored;
+    if (obj._disabled) obj.body.collisionFilter.category = filter.category;
   }
 
   // ===========================================================================
   // GameGroup
   // ===========================================================================
-  // Lets group[i] read the i-th member. Everything else goes straight to the group.
+  // A group isn't an array, but this Proxy lets it act like one where it can:
+  //   group[i]          reads the i-th member (the same as group.get(i))
+  //   group[i] = obj    puts obj in slot i (see _setSlot)
+  //   group.player      reads the member named player
+  // Everything else goes straight to the group.
   let isIndex = (prop) => typeof prop === 'string' && /^(0|[1-9][0-9]*)$/.test(prop);
-  let warnedIndexWrite = false;
   let GROUP_INDEXES = {
     get(target, prop, receiver) {
       if (isIndex(prop)) return target._items[+prop];
+      if (typeof prop === 'string' && !(prop in target) && target._names.has(prop)) return target._names.get(prop);
       return Reflect.get(target, prop, receiver);
     },
     set(target, prop, value, receiver) {
       if (isIndex(prop)) {
-        if (!warnedIndexWrite) {
-          warnedIndexWrite = true;
-          console.warn(
-            'GameObjects: group[' + prop + '] = ... does nothing. A group is not an array: ' +
-              'use group.add(obj) to add an object, or group.create(x, y, ...) to make one.'
-          );
-        }
+        target._self._setSlot(+prop, value);
         return true;
       }
       return Reflect.set(target, prop, value, receiver);
     },
     has(target, prop) {
       if (isIndex(prop)) return +prop < target._items.length;
+      if (typeof prop === 'string' && target._names.has(prop)) return true;
       return Reflect.has(target, prop);
     },
     deleteProperty(target, prop) {
@@ -791,14 +1173,112 @@
      */
     constructor(defaults = {}) {
       this._items = [];
+      this._names = new Map(); // name → member, for group.player
       this._handlers = [];
       this._bit = 0;
       this._ignores = new Set();
       this.defaults = defaults;
       this.name = defaults.name || '';
-      // A group isn't an array, but group[0], group[1]... read its members,
-      // like an array. They can't be assigned: use add() or create().
-      return new Proxy(this, GROUP_INDEXES);
+      // A group isn't an array, but group[0], group[1]... read and set its
+      // members like one, and group.player finds the member named player.
+      let self = new Proxy(this, GROUP_INDEXES);
+      Object.defineProperty(this, '_self', { value: self });
+      Object.defineProperty(this, '_raw', { value: this });
+      return self;
+    }
+
+    // ---- members by name: group.player ----
+    // A member whose name is a JavaScript name (player, coin2) can be found as
+    // group.player. A name the group itself uses (length, add, visible...) can't.
+    // If two members share a name, the first one keeps it.
+    _claimName(obj) {
+      let name = obj.name;
+      if (typeof name !== 'string' || !IDENTIFIER.test(name)) return;
+      let owner = this._names.get(name);
+      if (owner === obj) return;
+      let quiet = this._quiet; // world.objects holds everything, so it doesn't complain
+      if (name in this._raw) {
+        if (!quiet) {
+          warnOnce(
+            'name-clash:' + name,
+            `an object is named "${name}", which a group already uses (group.${name}), so group.${name} can't find it. ` +
+              'Give the object another name, like ' + name + '1, or find it with group.find(o => o.name === "' + name + '").'
+          );
+        }
+        return;
+      }
+      if (owner) {
+        if (!quiet) {
+          warnOnce(
+            'name-twice:' + (this.name || '') + ':' + name,
+            `two objects in ${this.name ? 'the group "' + this.name + '"' : 'a group'} are named "${name}", ` +
+              `so ${this.name || 'group'}.${name} is the first one. Give each object its own name.`
+          );
+        }
+        return;
+      }
+      this._names.set(name, obj);
+    }
+    _releaseName(obj, name) {
+      if (this._names.get(name) !== obj) return;
+      this._names.delete(name);
+      let next = this._items.find((o) => o !== obj && o.name === name); // the next one with that name takes it
+      if (next) this._names.set(name, next);
+    }
+    _renamed(obj, oldName) {
+      this._releaseName(obj, oldName);
+      this._claimName(obj);
+    }
+
+    // ---- writing a slot: group[i] = obj ----
+    // An object from outside the group takes slot i, and the one that was there
+    // leaves the group (it stays in the world). An object already in the group
+    // trades places with the one in slot i, so swaps and sorting are safe.
+    // group[group.length] = obj adds it to the end.
+    _setSlot(i, obj) {
+      let items = this._items;
+      if (!(obj instanceof GameObject) || obj.destroyed) {
+        warnOnce(
+          'slot-value',
+          `group[${i}] = ... needs a GameObject that hasn't been destroyed. ` +
+            'To take an object out of a group, use group.remove(obj).'
+        );
+        return;
+      }
+      if (i > items.length) {
+        warnOnce(
+          'slot-gap',
+          `group[${i}] = ... skips past the end of the group (it has ${items.length}). ` +
+            'Use group[group.length] = obj or group.add(obj) to add to the end.'
+        );
+        return;
+      }
+      // g[0].destroy(); g[0] = newOne;  puts newOne where the destroyed one was
+      let v = this._vacated;
+      this._vacated = null;
+      let refill = v && v.version === this._version && v.index === i && items.indexOf(obj) === -1;
+      if (i === items.length || refill) {
+        this.add(obj);
+        if (refill) {
+          items.splice(items.indexOf(obj), 1);
+          items.splice(i, 0, obj);
+        }
+        return;
+      }
+      let old = items[i];
+      if (old === obj) return;
+      let j = items.indexOf(obj);
+      if (j !== -1) {
+        items[j] = old; // already in the group: the two trade places
+        items[i] = obj;
+        this._version = (this._version || 0) + 1;
+        return;
+      }
+      this.remove(old); // the old member leaves the group, but stays in the world
+      this.add(obj);
+      let k = items.indexOf(obj);
+      items.splice(k, 1);
+      items.splice(i, 0, obj);
     }
 
     get length() { return this._items.length; }
@@ -817,9 +1297,19 @@
     every(fn) { return this._items.every(fn); }
     random() { return this._items[Math.floor(Math.random() * this._items.length)]; }
 
-    /** Make a new GameObject in this group, using the group's defaults. */
+    /**
+     * Make a new GameObject in this group, using the group's defaults.
+     * group.create(x, y), group.create(x, y, size), group.create(x, y, width, height, options),
+     * or group.create({ x, y, width, height, ...options }).
+     */
     create(x, y, width, height, options) {
-      if (isPlainObject(width)) {
+      if (isPlainObject(x)) {
+        options = x;
+        x = options.x;
+        y = options.y;
+        width = options.width;
+        height = options.height;
+      } else if (isPlainObject(width)) {
         options = width;
         width = undefined;
       } else if (isPlainObject(height)) {
@@ -844,6 +1334,8 @@
         if (!(o instanceof GameObject) || o.destroyed || o._groups.has(this)) continue;
         o._groups.add(this);
         this._items.push(o);
+        this._claimName(o);
+        this._version = (this._version || 0) + 1;
         if (this._bit || this._ignores.size) refreshFilter(o);
       }
       return this;
@@ -855,6 +1347,9 @@
       if (i === -1) return this;
       this._items.splice(i, 1);
       obj._groups.delete(this);
+      this._releaseName(obj, obj.name);
+      this._version = (this._version || 0) + 1;
+      this._vacated = { index: i, version: this._version }; // so group[i] = newOne can fill the gap
       if (!obj.destroyed) refreshFilter(obj);
       return this;
     }
@@ -865,11 +1360,32 @@
       return this;
     }
 
-    /** Set properties on every member: group.set({ color: 'red', bounce: 1 }) */
+    /**
+     * Set properties on every member: group.set({ color: 'red', bounce: 1 })
+     * (Each member gets the same values. To change one member, use its name or
+     * index: group.player.color = 'red', or group[0].color = 'red'.)
+     */
     set(props) {
+      if (!isPlainObject(props)) {
+        warnOnce(
+          'group-set',
+          "group.set() needs an object of properties. Write group.set({ color: 'red' }) to set them on every member."
+        );
+        return this;
+      }
       this._items.forEach((o) => Object.assign(o, props));
       return this;
     }
+
+    // ---- showing, hiding and turning off every member ----
+    /** true when every member is visible. Setting it shows or hides them all. */
+    get visible() { return this._items.every((o) => o.visible); }
+    set visible(v) { this._items.forEach((o) => (o.visible = !!v)); }
+    show() { this.visible = true; return this; }
+    hide() { this.visible = false; return this; }
+    /** true when every member is disabled. Setting it turns them all off or on. */
+    get disabled() { return this._items.length > 0 && this._items.every((o) => o.disabled); }
+    set disabled(v) { this._items.forEach((o) => (o.disabled = !!v)); }
 
     /** Closest member to a point or GameObject. */
     closestTo(x, y) {
@@ -885,10 +1401,14 @@
       return best;
     }
 
-    // ---- collisions for the whole group: fn(member, other) ----
-    onCollide(target, fn) { return GameObject.prototype._on.call(this, 'start', target, fn); }
-    onCollideEnd(target, fn) { return GameObject.prototype._on.call(this, 'end', target, fn); }
-    whileTouching(target, fn) { return GameObject.prototype._on.call(this, 'active', target, fn); }
+    // ---- events for the whole group: fn(member, ...) runs for any member ----
+    /** group.on('collide', target, (member, other) => {...}) — runs for whichever member it happens to. */
+    on(event, target, fn) { return addHandler(this, event, target, fn, false); }
+    once(event, target, fn) { return addHandler(this, event, target, fn, true); }
+    off(event, target, fn) { return removeHandlers(this, event, target, fn); }
+    onCollide(target, fn) { return this.on('collide', target, fn); }
+    onCollideEnd(target, fn) { return this.on('collideEnd', target, fn); }
+    whileTouching(target, fn) { return this.on('touching', target, fn); }
 
     /** true if any member is touching target. */
     isTouching(target) {
@@ -1045,6 +1565,8 @@
   // ===========================================================================
   // GameWorld
   // ===========================================================================
+  let COLLISION_EVENTS = { start: 'collide', end: 'collideEnd', active: 'touching' };
+
   class GameWorld {
     /**
      * new GameWorld()                       → normal downward gravity
@@ -1056,6 +1578,7 @@
       this.engine.gravity.x = options.gravityX ?? 0;
       this.engine.gravity.y = options.gravityY ?? 1;
       this.objects = new GameGroup({ name: 'all' });
+      this.objects._quiet = true; // holds everything: names are found, but clashes aren't reported
       this.camera = new GameCamera(this);
       this.autoUpdate = options.autoUpdate ?? true;
       this.autoDraw = options.autoDraw ?? true;
@@ -1134,7 +1657,10 @@
       if (this.camera._target === obj) this.camera._target = null;
     }
 
-    /** Destroy every object and link in the world. */
+    /**
+     * Start over: destroy every object and link in the world (walls and kept
+     * objects too). loadScene() does its own clearing, which spares those.
+     */
     clear() {
       this.objects.destroyAll();
       [...this._links].forEach((l) => l.destroy());
@@ -1184,6 +1710,7 @@
       walls.left = new GameObject(x - t / 2, y + h / 2, t, h + t * 2, style);
       walls.right = new GameObject(x + w + t / 2, y + h / 2, t, h + t * 2, style);
       walls.add(walls.top, walls.bottom, walls.left, walls.right);
+      for (let wall of walls) wall._isWall = true; // loadScene() keeps the walls
       if (options.top === false) walls.top.destroy();
       return walls;
     }
@@ -1249,18 +1776,8 @@
     }
 
     _dispatch(self, other, type) {
-      if (self.destroyed || other.destroyed) return;
-      let run = (handlers) => {
-        for (let h of handlers) {
-          if (h.type !== type) continue;
-          let t = h.target;
-          if (t === null || t === undefined || t === other || (t instanceof GameGroup && t.has(other))) {
-            h.fn(self, other);
-          }
-        }
-      };
-      run(self._handlers);
-      for (let g of [...self._groups]) run(g._handlers);
+      if (self.destroyed || other.destroyed || self._disabled) return;
+      fireEvent(self, COLLISION_EVENTS[type], [other]);
     }
 
     // ---------------- mouse dragging ----------------
@@ -1270,7 +1787,7 @@
       let pressed = !!p.mouseIsPressed;
       let m = this.mouse;
       if (pressed && !this._wasPressed) {
-        let hits = this.objectsAt(m.x, m.y).filter((o) => o.draggable);
+        let hits = this.objectsAt(m.x, m.y).filter((o) => o.draggable && !o._disabled);
         if (hits.length) {
           hits.sort((a, b) => b.depth - a.depth);
           this._startDrag(hits[0], m);
@@ -1338,8 +1855,9 @@
       if (this.paused) return this;
 
       this.frame++;
+      runPendingEventChecks(this);
       for (let o of this.objects) {
-        if (o.destroyed) continue;
+        if (o.destroyed || o._disabled) continue;
         checkSubclass(o);
         o.update();
       }
@@ -1367,6 +1885,7 @@
       for (let o of this.objects) {
         if (o.destroyed) continue;
         o._stepAnimation();
+        if (o._disabled) continue; // frozen: its lifespan waits too
         if (o.lifespan !== Infinity && --o.lifespan <= 0) o.destroy();
       }
       this._flushRemovals();
@@ -1422,6 +1941,15 @@
       p.pop();
     }
   }
+
+  GameWorld.properties = {
+    gravityX: { kind: 'number', label: 'Gravity across', min: -5, max: 5, step: 0.1, def: 0, help: 'Pulls everything sideways. Positive is to the right.' },
+    gravityY: { kind: 'number', label: 'Gravity down', min: -5, max: 5, step: 0.1, def: 1, help: 'Pulls everything down. 0 for space or a top-down game.' },
+    timeScale: { kind: 'number', label: 'Speed of time', min: 0, max: 3, step: 0.1, def: 1, help: '1 is normal speed, 0.5 is slow motion.' },
+    background: { kind: 'color', label: 'Background', def: null, help: 'If set, the world clears the canvas to this color every frame.' },
+    paused: { kind: 'bool', label: 'Paused', def: false, help: 'Stops physics and update(). Objects are still drawn.' },
+    debug: { kind: 'bool', label: 'Show shapes', def: false, help: 'Draws the physics outline of every object.' },
+  };
 
   // ===========================================================================
   // Extra helpers
@@ -1515,6 +2043,14 @@
       this.velocityX = direction * this.walkSpeed;
       if (direction !== 0) this.facing = direction < 0 ? -1 : 1;
       return this;
+    }
+
+    /** Mochi's size: setting it keeps the soft corners in proportion. */
+    get size() { return this.width; }
+    set size(v) {
+      if (!(v > 0)) return;
+      this.cornerRadius = this.cornerRadius * (v / this.width);
+      this.setSize(v, v);
     }
 
     /** Jump, if standing on something. Returns true if it jumped. */
@@ -1720,6 +2256,20 @@
       return this._glance;
     }
   }
+
+  Mochi.properties = {
+    size: { kind: 'number', label: 'Size', min: 8, max: 400, step: 1, def: 48, help: 'How big Mochi is, in pixels.' },
+    color: { kind: 'color', label: 'Color', def: '#fbf3e6', help: 'Its body color.' },
+    stroke: { kind: 'color', label: 'Outline', def: '#d8c3a8', help: 'The outline color, or none.' },
+    strokeWeight: { kind: 'number', label: 'Outline width', min: 0, max: 20, step: 0.5, def: 2, help: 'How thick the outline is.' },
+    fixedRotation: { kind: 'bool', label: 'Never spins', def: true, help: 'Mochi stays upright.' },
+    mood: { kind: 'select', label: 'Mood', options: MOCHI_MOODS.slice(), def: 'happy', help: 'The face it usually makes.' },
+    walkSpeed: { kind: 'number', label: 'Walk speed', min: 0, max: 20, step: 0.5, def: 4, help: 'How fast walk() moves it, in pixels per frame.' },
+    jumpPower: { kind: 'number', label: 'Jump power', min: 0, max: 40, step: 0.5, def: 11, help: 'How high jump() sends it.' },
+    reactions: { kind: 'bool', label: 'Reactions', def: true, help: 'Looks surprised after a hard landing.' },
+    naps: { kind: 'bool', label: 'Naps', def: true, help: 'Gets sleepy when it sits still for a while.' },
+    cheeks: { kind: 'bool', label: 'Cheeks', def: true, help: 'Pink cheeks.' },
+  };
 
   // ------------------------------------------------------------------ drawing helpers
 
@@ -1954,13 +2504,306 @@
           continue;
         }
         if (typeof value === 'function') {
-          console.warn(
-            `GameObjects: found a function called "${name}()". Did you mean ${right}()? ` +
-              `The game manager only calls it if it's spelled exactly ${right}.`
+          warnOnce(
+            'spell:' + name,
+            `found a function called "${name}()", which the game manager never calls. ` +
+              `Name it ${right}() (spelled exactly like that) and it will run.`
           );
         }
       }
     }
+  }
+
+  // ===========================================================================
+  // Scenes — loadScene() builds a level from a scene file (scenes/level1.scene.json)
+  // ===========================================================================
+  //   {
+  //     "width": 640, "height": 360,
+  //     "objects": [
+  //       { "type": "GameObject", "name": "ground", "x": 320, "y": 345, "width": 640, "height": 30, "isStatic": true },
+  //       { "type": "Robot", "name": "robot1", "x": 120, "y": 100, "data.hp": 3,
+  //         "events": [{ "on": "collide", "with": "Coin", "call": "collectCoin" }] }
+  //     ]
+  //   }
+  // "type" is a class: GameObject, Mochi, or a class of the sketch that extends
+  // GameObject. Every other key is a property set on the object after it's made
+  // ("data.hp": 3 sets obj.data.hp). Angles in scene files are always degrees.
+  //
+  //   let level = loadScene(data);              // from an object
+  //   let level = await loadScene('level1');    // fetches scenes/level1.scene.json
+  //   level.robot1.x                            // members by name
+  //
+  // loadScene() removes every object already in the game first, except those
+  // with keep = true and the walls from world.addWalls(). A kept object whose
+  // name is in the new scene is moved there instead of making a second one.
+  // GameObjects.scenes[path] = text hands it files without fetching (power5.cc does).
+  let SCENE_MADE_WITH = { type: 1, name: 1, x: 1, y: 1, shape: 1, sides: 1, vertices: 1, size: 1, events: 1 };
+  let LEGACY_EVENTS = { onCollide: 'collide', onCollideEnd: 'collideEnd', whileTouching: 'touching' };
+  lib.scenes = {};
+
+  // a class (or any global) of the sketch by name, even one declared with
+  // `class Robot` or `let robot` at the top of a script
+  let globalLookups = {};
+  function globalNamed(name) {
+    if (typeof name !== 'string' || !IDENTIFIER.test(name)) return undefined;
+    let p = getP5();
+    if (p && name in p && !(name in P5Proto()) && p[name] !== undefined) return p[name]; // instance mode
+    if (!globalLookups[name]) {
+      try {
+        globalLookups[name] = new Function('return typeof ' + name + ' === "undefined" ? undefined : ' + name);
+      } catch (e) {
+        globalLookups[name] = () => undefined;
+      }
+    }
+    try {
+      return globalLookups[name]();
+    } catch (e) {
+      return undefined;
+    }
+  }
+  function findClass(name) {
+    if (name === 'GameObject') return GameObject;
+    if (name === 'Mochi') return Mochi;
+    let c = globalNamed(name);
+    return typeof c === 'function' ? c : null;
+  }
+
+  function setPath(obj, key, value) {
+    let parts = String(key).split('.');
+    let t = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (t[parts[i]] == null || typeof t[parts[i]] !== 'object') t[parts[i]] = {};
+      t = t[parts[i]];
+    }
+    t[parts[parts.length - 1]] = value;
+  }
+  function cloneValue(v) {
+    return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+  }
+
+  let sceneErrors = new Set();
+  function sceneError(message) {
+    if (sceneErrors.has(message)) return;
+    sceneErrors.add(message);
+    console.error('GameObjects: ' + message);
+  }
+
+  // Make one object from its line in a scene file
+  function makeFromScene(o, where) {
+    let type = o.type || 'GameObject';
+    let Cls = findClass(type);
+    if (!Cls) {
+      throw new Error(`${where}: there's no class called "${type}". Check the spelling, and that index.html loads the file that defines it.`);
+    }
+    if (Cls !== GameObject && !(Cls.prototype instanceof GameObject)) {
+      throw new Error(`${where}: ${type} isn't a game object. Only GameObject and classes that extend it can be in a scene.`);
+    }
+    let angles = declared(Cls, 'properties');
+    // scene files keep angles in degrees; in code they follow angleMode()
+    let toCode = (key, v) =>
+      angles[key] && angles[key].kind === 'angle' && typeof v === 'number' && !usesDegrees() ? v / DEG : v;
+    let x = Number(o.x) || 0;
+    let y = Number(o.y) || 0;
+    let builtIn = Cls === GameObject || Cls === Mochi;
+    let obj;
+    if (builtIn) {
+      let opts = {};
+      for (let k in o) if (!(k in SCENE_MADE_WITH) && k.indexOf('.') === -1) opts[k] = cloneValue(o[k]);
+      if (typeof opts.rotation === 'number') {
+        opts.angle = opts.rotation / DEG;
+        delete opts.rotation;
+      }
+      if (o.shape) opts.shape = o.shape;
+      if (o.sides) opts.sides = o.sides;
+      if (o.vertices) opts.vertices = o.vertices;
+      obj = Cls === GameObject ? new GameObject(x, y, o.width, o.height, opts) : new Mochi(x, y, Number(o.size) || 48, opts);
+    } else {
+      obj = new Cls(x, y);
+      if (o.size !== undefined && typeof o.size === 'number') obj.size = o.size;
+    }
+    for (let key in o) {
+      if (key in SCENE_MADE_WITH) continue;
+      if (builtIn && (key === 'width' || key === 'height')) continue;
+      try {
+        setPath(obj, key, toCode(key, cloneValue(o[key])));
+      } catch (e) {
+        warnOnce('scene-set:' + where + ':' + key, `${where}: couldn't set ${key} (${e.message}). Check the value in the scene file.`);
+      }
+    }
+    if (o.name) obj.name = o.name;
+    return obj;
+  }
+
+  // "with": '' (anything), an object in the scene by name, a class, or a
+  // GameObject or GameGroup the sketch has. A list (or "a, b") matches any of them.
+  function sceneMatcher(w, group, where) {
+    let names = Array.isArray(w) ? w : typeof w === 'string' ? w.split(',') : [];
+    names = names.map((n) => String(n).trim()).filter(Boolean);
+    if (!names.length) return null;
+    return (other) => {
+      for (let n of names) {
+        let t = group._names.get(n) || globalNamed(n);
+        if (t === other) return true;
+        if (typeof t === 'function' && (t === GameObject || t.prototype instanceof GameObject)) {
+          if (other instanceof t) return true;
+        } else if (t instanceof GameGroup) {
+          if (t.has(other)) return true;
+        } else if (!(t instanceof GameObject)) {
+          warnOnce('scene-with:' + where + ':' + n, `${where}: "with" says ${n}, but there's no object, class or group called ${n}. Check the spelling.`);
+        }
+      }
+      return false;
+    };
+  }
+
+  function hookSceneEvents(obj, list, group, where) {
+    if (!Array.isArray(list)) {
+      warnOnce('scene-events:' + where, `${where}: "events" should be a list. Write it like [{ "on": "collide", "call": "hit" }].`);
+      return;
+    }
+    for (let ev of list) {
+      if (!ev || typeof ev.on !== 'string' || !IDENTIFIER.test(ev.on)) continue;
+      if (typeof ev.call !== 'string' || !IDENTIFIER.test(ev.call)) continue; // no function picked yet
+      let events = declared(obj.constructor, 'events');
+      let name = LEGACY_EVENTS[ev.on] || ev.on;
+      if (!(name in events) && /^on[A-Z]/.test(name)) {
+        let plain = name.charAt(2).toLowerCase() + name.slice(3); // onDefeated → defeated
+        if (plain in events) name = plain;
+      }
+      if (!(name in events)) {
+        warnUnknownEvent(`${where}: ${obj.constructor.name || 'this object'}`, name, Object.keys(events));
+        continue;
+      }
+      let match = events[name].target ? sceneMatcher(ev['with'], group, where) : null;
+      let handler = (me, ...args) => {
+        if (match && !match(args[0])) return;
+        let fn = globalNamed(ev.call);
+        if (typeof fn !== 'function') {
+          sceneError(`${where}: ${name} calls ${ev.call}(), but there's no function called ${ev.call}. Write function ${ev.call}(me, other) { ... } in your sketch.`);
+          return;
+        }
+        return fn(me, ...args);
+      };
+      handler._fromScene = true;
+      obj.on(name, handler);
+    }
+  }
+
+  // a kept object is in the next scene too: take off the events the last scene hooked up
+  function unhookSceneEvents(obj) {
+    obj._handlers = obj._handlers.filter((h) => !(h.fn && h.fn._fromScene));
+  }
+
+  function isKept(obj) {
+    return !!obj.keep || !!obj._isWall || obj.groups.some((g) => g.name === 'walls');
+  }
+
+  function parseScene(text, label) {
+    let data = text;
+    if (typeof text === 'string') {
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`GameObjects: the scene ${label} has a mistake (${e.message}). Fix the file and load it again.`);
+      }
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error(`GameObjects: the scene ${label} isn't a scene. A scene file starts with { and has an "objects" list.`);
+    }
+    if (data.objects == null) data.objects = [];
+    if (!Array.isArray(data.objects)) {
+      throw new Error(`GameObjects: in the scene ${label}, "objects" isn't a list. Write it like "objects": [ ... ].`);
+    }
+    return data;
+  }
+
+  function buildScene(data, label) {
+    let world = currentWorld();
+    let kept = {}; // name → kept object, so the new scene doesn't make a second one
+    for (let obj of world.objects.toArray()) {
+      if (obj.destroyed) continue;
+      if (isKept(obj)) {
+        if (obj.name) kept[obj.name] = obj;
+      } else {
+        obj.destroy();
+      }
+    }
+    let group = new GameGroup({ name: label });
+    let hooks = [];
+    data.objects.forEach((o, i) => {
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+      let where = `Scene ${label}, ${o.name || 'object ' + (i + 1)}`;
+      let obj = o.name && Object.prototype.hasOwnProperty.call(kept, o.name) ? kept[o.name] : null;
+      if (obj) {
+        // already here from the last scene: move it to where this scene puts it
+        delete kept[o.name];
+        obj.setPosition(Number(o.x) || 0, Number(o.y) || 0);
+        obj.setVelocity(0, 0);
+        unhookSceneEvents(obj); // this scene's line says which events it has now
+      } else {
+        try {
+          obj = makeFromScene(o, where);
+        } catch (e) {
+          sceneError(e.message);
+          return;
+        }
+      }
+      group.add(obj);
+      if (o.events) hooks.push([obj, o.events, where]);
+    });
+    for (let [obj, list, where] of hooks) hookSceneEvents(obj, list, group, where);
+    return group;
+  }
+
+  // 'level1' → scenes/level1.scene.json; a path ending in .json is used as it is
+  function scenePath(ref) {
+    let r = String(ref).replace(/^\.?\//, '');
+    if (/\.json$/i.test(r)) return r;
+    return (r.indexOf('/') === -1 ? 'scenes/' : '') + r + '.scene.json';
+  }
+  function sceneInRegistry(ref) {
+    let r = String(ref).replace(/^\.?\//, '');
+    for (let t of [r, 'scenes/' + r + '.scene.json', r + '.scene.json', 'scenes/' + r, 'scenes/' + r + '.json']) {
+      if (lib.scenes[t] != null) return t;
+    }
+    return null;
+  }
+  function sceneLabel(path) {
+    return String(path).split('/').pop().replace(/\.scene\.json$/i, '').replace(/\.json$/i, '');
+  }
+
+  /**
+   * Build a scene. loadScene(data) builds it from an object and returns a
+   * GameGroup of its objects right away. loadScene('level1') uses
+   * GameObjects.scenes if the file is there (right away too), and otherwise
+   * fetches scenes/level1.scene.json: use await loadScene('level1') in an
+   * async setup() (p5 2.x), or loadScene('level1').then(level => ...).
+   */
+  function loadScene(ref) {
+    if (ref && typeof ref === 'object') return buildScene(parseScene(ref, ref.name || 'scene'), ref.name || 'scene');
+    if (typeof ref !== 'string' || !ref) {
+      throw new Error("GameObjects: loadScene() needs a scene. Give it a name, like loadScene('level1'), or the scene's data.");
+    }
+    let key = sceneInRegistry(ref);
+    if (key) return buildScene(parseScene(lib.scenes[key], sceneLabel(key)), sceneLabel(key));
+    let path = scenePath(ref);
+    let notFound = (why) => {
+      let names = Object.keys(lib.scenes).map((k) => "'" + sceneLabel(k) + "'");
+      return new Error(
+        `GameObjects: couldn't load the scene "${ref}" from ${path} (${why}). ` +
+          (names.length ? 'Scenes you have: ' + names.join(', ') + '.' : 'Check the name, and that the file is in the scenes folder.')
+      );
+    };
+    if (typeof fetch !== 'function') return Promise.reject(notFound("this browser can't fetch files"));
+    return fetch(path)
+      .catch(() => {
+        throw notFound("the file couldn't be read");
+      })
+      .then((r) => {
+        if (!r.ok) throw notFound('error ' + r.status);
+        return r.text();
+      })
+      .then((text) => buildScene(parseScene(text, sceneLabel(path)), sceneLabel(path)));
   }
 
   // ===========================================================================
@@ -2022,7 +2865,18 @@
       }
     }
 
-    // 2. then the sketch's optional drawOnTop(), on top of everything,
+    // 2. ProControls (on-screen controls), if that library is loaded
+    if (typeof global.ProControls !== 'undefined' && global.ProControls && typeof global.ProControls.draw === 'function') {
+      this.push();
+      this.resetMatrix();
+      try {
+        global.ProControls.draw(this);
+      } finally {
+        this.pop();
+      }
+    }
+
+    // 3. then the sketch's optional drawOnTop(), the last thing the sketch draws,
     //    in screen space (the camera doesn't move it)
     let onTop = findDrawOnTop(this);
     if (onTop) {
@@ -2035,7 +2889,7 @@
       }
     }
 
-    // 3. a small credit in the top right for the first few seconds
+    // 4. a small credit in the top right for the first few seconds
     drawCredit(this);
   }
 
@@ -2088,8 +2942,9 @@
           continue;
         }
         if (typeof value === 'function') {
-          console.warn(
-            `GameObjects: found a function called "${name}()". Did you mean drawOnTop()? ` +
+          warnOnce(
+            'spell-drawOnTop',
+            `found a function called "${name}()", which never runs. ` +
               `Name it drawOnTop() (capital O and T) and it will run after all the objects are drawn.`
           );
           return;
@@ -2114,7 +2969,7 @@
       P5.prototype.registerMethod('post', onPostDraw);
     }
   } else {
-    console.warn('GameObjects.js: load p5.js before gameobjects.js');
+    console.warn("GameObjects: p5.js isn't loaded yet. Put the p5.js <script> line before gameobjects.js in index.html.");
   }
 
   // ===========================================================================
@@ -2128,6 +2983,10 @@
   lib.GameManager = GameManager;
   lib.Mochi = Mochi;
   lib.spriteSheet = spriteSheet;
+  lib.loadScene = loadScene;
+  lib.eventsOf = (cls) => declared(cls, 'events');
+  lib.propertiesOf = (cls) => declared(cls, 'properties');
+  lib.sceneTools = { make: makeFromScene, findClass }; // for scene editors (power5.cc)
   lib.Matter = M;
   Object.defineProperty(lib, 'currentWorld', { get: currentWorld });
 
@@ -2137,6 +2996,7 @@
   global.GameGroup = GameGroup;
   global.GameManager = GameManager;
   global.Mochi = Mochi;
+  global.loadScene = loadScene;
 
   // ---------------------------------------------------------------------------
   // A ready-made world. Sketches can use `world` straight away without making

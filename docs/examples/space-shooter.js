@@ -11,6 +11,7 @@ let flameFrames = [];
 
 function setup() {
   createCanvas(800, 600);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0;
 
   // Build a tiny 3-frame "flame" animation in code (could be loadImage frames too)

@@ -162,6 +162,8 @@ function gameStarted() {
 }
 ```
 
+`world.clear()` is the way to start over.
+
 > **Watch out:** `world.clear()` destroys **everything**, including walls from `world.addWalls()`. Make them again inside `gameStarted()` (or `levelStarted()`). Also make your groups **once** in `setup()`. `clear()` empties them, but they keep their settings and collision rules.
 
 ## Saving a high score
@@ -265,6 +267,45 @@ The score goes back to what it was when the level began, so collecting the same 
 > **Tip:** it's safe to call `startGame()`, `endLevel()`, `restartLevel()` and `endGame()` anywhere, even inside an `onCollide` callback. If the physics is in the middle of a step, the game manager waits until the step is over before building the next level.
 
 [[demo: tile-levels | 360 | keys]]
+
+## Levels from scene files
+
+Instead of a text map, a level can be a **scene file**: a JSON file that lists every object, where it is and how it's set up. power5.cc makes them for you when you draw a level in its scene view. Keep them in a `scenes` folder, like `scenes/level1.scene.json`:
+
+```json
+{
+  "width": 640,
+  "height": 360,
+  "objects": [
+    { "type": "GameObject", "name": "ground", "x": 320, "y": 345, "width": 640, "height": 30, "isStatic": true },
+    { "type": "Mochi", "name": "player", "x": 60, "y": 300, "keep": true },
+    { "type": "GameObject", "name": "exit", "x": 600, "y": 300, "isStatic": true, "isSensor": true,
+      "events": [{ "on": "collide", "with": "player", "call": "reachedExit" }] }
+  ]
+}
+```
+
+**`loadScene()`** builds it. It removes the objects from the last level first, and gives you back a group with the scene's objects, by name:
+
+```js
+let level;
+
+async function levelStarted(n) {
+  level = await loadScene('level' + n);   // scenes/level1.scene.json, level2...
+  world.camera.follow(level.player);
+}
+
+function reachedExit(me, other) {
+  gameManager.endLevel();
+}
+```
+
+- **`keep`:** an object with `keep: true` (or `player.keep = true` in code) isn't removed. If the next scene has an object with the same name, the kept one moves there instead of a new one being made, so the player carries on from level to level. Walls from `world.addWalls()` are always kept.
+- **`events`:** `"call": "reachedExit"` runs your sketch's `reachedExit(me, other)` function when the event happens.
+- **Angles** in scene files are always degrees.
+- **p5 1.x:** an `async function levelStarted()` works in both versions, but in p5 1.x `setup()` can't wait, so there use `loadScene('level1').then((l) => { level = l; })`.
+
+The [API reference](api.html#scenes-loadscene) has the details.
 
 ## Putting it all together
 

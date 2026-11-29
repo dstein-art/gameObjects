@@ -5,6 +5,7 @@ let shapes;
 
 function setup() {
   createCanvas(800, 500);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
 
   // Invisible walls around the canvas so nothing escapes
   world.addWalls();

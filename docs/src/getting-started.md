@@ -27,12 +27,12 @@ Open `index.html` and make the `<head>` load these four scripts **in this order*
 <!-- 2. the physics engine -->
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
 <!-- 3. GameObjects -->
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
 ```
 
 Your `sketch.js` is loaded after these, in the `<body>`, as usual. This works the same in the p5.js Web Editor and on your own computer.
 
-> **Watch out:** the order matters. p5.js first, then Matter.js, then GameObjects. If you see *"GameObjects.js needs Matter.js"* in the console, the Matter.js line is missing or comes too late.
+> **Watch out:** the order matters. p5.js first, then Matter.js, then GameObjects. If you see *"GameObjects: Matter.js isn't loaded"* in the console, the Matter.js line is missing or comes too late.
 
 On your own computer, open the sketch folder with a local web server, for example the **Live Server** extension in VS Code. Opening `index.html` by double-clicking it won't load images or sounds.
 
@@ -87,10 +87,21 @@ There's more on this in [Levels and Score](levels-score.html#drawing-the-score-o
 |---|---|
 | Position, width, height | pixels |
 | Velocity, speed | pixels per frame |
-| Rotation | degrees (0 = pointing right, increasing clockwise) |
+| Rotation | p5's `angleMode()`: radians, or degrees after `angleMode(DEGREES)` (0 = pointing right, increasing clockwise) |
 | Time (like `lifespan`) | frames |
 
-Rotation is always in degrees, even if you used `angleMode(RADIANS)`.
+Angles work like p5's own `rotate()`: they follow `angleMode()`. p5 starts in **radians**, so if you'd rather think in degrees (90 is a quarter turn), add one line to `setup()`:
+
+```js
+function setup() {
+  createCanvas(640, 320);
+  angleMode(DEGREES);   // rotation: 45 now means 45 degrees
+}
+```
+
+The examples on this site that turn things use degrees, so they all start with `angleMode(DEGREES)`.
+
+> **Using GameObjects v0.1?** In v0.1, rotation was always degrees. Its guide is still here: [v0.1 docs](v0.1/getting-started.html).
 
 ## Seeing the physics shapes
 

@@ -36,7 +36,7 @@ Load the scripts **in this order** in `index.html`:
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
 <script src="sketch.js"></script>
 ```
 
@@ -54,8 +54,8 @@ Every frame:
 
 1. **Before your `draw()`:** each object's `update()` runs, then the physics engine moves everything one step and fires collision callbacks.
 2. **Your `draw()`** runs. Read positions, handle keys, draw backgrounds.
-3. **After your `draw()`:** the world draws every object (sorted by `depth`) through the camera.
-4. **Then your `drawOnTop()`**, if you wrote one. It's optional, and it's the place for the score, messages and anything else that must be drawn *on top* of the objects. It's in screen space, so the camera doesn't move it.
+3. **After your `draw()`:** the world draws every object (sorted by `depth`) through the camera, then [ProControls](https://procontrols.org) draws its controls, if it's loaded.
+4. **Last, your `drawOnTop()`**, if you wrote one. It's optional, and it's the place for the score, messages and anything else that must be drawn *on top* of the objects. It's in screen space, so the camera doesn't move it.
 
 ```js
 function drawOnTop() {
@@ -63,7 +63,7 @@ function drawOnTop() {
 }
 ```
 
-Units are **pixels**, **pixels per frame** and **degrees**. `rotation` uses degrees whatever `angleMode()` is set to.
+Units are **pixels** and **pixels per frame**. Angles (`rotation`, `direction`, `rotationSpeed`) follow p5's `angleMode()`, like `rotate()` does: radians, unless `setup()` calls `angleMode(DEGREES)`. `angle` is always radians.
 
 ---
 
@@ -76,7 +76,10 @@ The full reference is in **[API.md](API.md)**. In brief:
 | `new GameObject(x, y, w, h, options)` | One physical thing: a box, circle, polygon or picture that moves and collides |
 | `new GameGroup(defaults)` | A collection of objects to make, loop through and collide as one |
 | `world` | The physics world, created automatically: gravity, camera, walls, joints, pausing, debug view |
-| `onCollide` / `isTouching` / `ignore` | Reacting to touches, on objects and on groups |
+| `on('collide', ...)` / `onCollide` / `isTouching` / `ignore` | Reacting to touches, on objects and on groups. `on()`, `off()`, `once()` and `emit()` handle every event, your classes' own too. |
+| `group[i]`, `group[i] = obj`, `group.player` | Members by position and by name |
+| `obj.disabled`, `show()`, `hide()` | Turn an object off, or hide it |
+| `loadScene('level1')` | Build a level from `scenes/level1.scene.json` |
 | `world.camera` | Follow, zoom and scroll |
 | `GameObjects.spriteSheet()` | Cut sprite sheets into animation frames |
 
@@ -132,11 +135,15 @@ Sketches load `gameobjects.min.js` from jsDelivr, which serves a tagged release 
 ```bash
 git add -A
 git commit -m "..."
-git tag v0.1.2                 # a new tag for each release
+git tag v0.2.1                 # a new tag for each release
 git push && git push --tags
 ```
 
-`@v0.1` in the setup lines always means the newest `v0.1.x` tag, so small releases need no change to the instructions (jsDelivr can take up to a day to pick up a new tag). For a bigger release, tag `v0.2.0` and change `@v0.1` to `@v0.2` in the README, `API.md`, `index.html` and `docs/src/getting-started.md`, then rebuild the site.
+`@v0.2` in the setup lines always means the newest `v0.2.x` tag, so small releases need no change to the instructions (jsDelivr can take up to a day to pick up a new tag). For a release that breaks sketches, tag `v0.3.0`, change `@v0.2` to `@v0.3` in the README, `API.md`, `index.html` and `docs/src/getting-started.md`, rebuild the site, and keep the old docs the way v0.1's are kept (below).
+
+### Older versions
+
+The v0.1 docs, API and examples are kept, as they were, in **`docs/v0.1/`**, with a copy of the v0.1 library (`docs/v0.1/gameobjects.js`) for their demos, so they keep working. Every link inside stays in that folder. Sketches that load `@v0.1` keep getting v0.1. The build script doesn't touch `docs/v0.1/`.
 
 Every demo's code is editable right on the page, using [CodeMirror 5](https://codemirror.net/5/) (MIT) loaded from jsDelivr. Readers change it, press ▶ or Ctrl/⌘+Enter, and errors are shown with their line highlighted. Add a demo to a page with a line like:
 

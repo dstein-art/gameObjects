@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TWCP3RR3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>v0.1 · API Reference · GameObjects.js</title>
+  <!-- CodeMirror 5 (MIT) makes the demo code editable -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" />
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/javascript/javascript.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/edit/matchbrackets.js"></script>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+</head>
+<body class="page-api">
+  <header class="topbar">
+    <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+    <a class="brand" href="index.html"><span class="logo"><span class="logo-circle">●</span><span class="logo-square">■</span><span class="logo-triangle">▲</span></span> <span class="brand-name">GameObjects.js</span></a>
+    <span class="tagline" style="background:#fff4d6;border:1px solid #e8c766;border-radius:6px;padding:2px 8px;color:#6b5300">Docs for v0.1 &middot; <a href="../api.html" style="color:#6b5300;font-weight:600">see the latest version</a></span>
+    <nav class="topnav">
+      <a href="getting-started.html">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="api.html" class="current" aria-current="page">API</a>
+      <a href="api.html#search" class="search-link" title="Search the API" aria-label="Search the API"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+    </nav>
+  </header>
+  <nav class="sidebar">
+    <p class="sidebar-title"><span class="ref-icon">{ }</span> API Reference</p>
+    <div class="api-search" id="search">
+      <input id="api-search" type="search" placeholder="Search the API…" autocomplete="off" spellcheck="false" aria-label="Search the API" />
+      <ul class="api-results" hidden></ul>
+    </div>
+    <ul class="api-toc">
+      <li><a href="#loading-the-library">Loading the library</a></li>
+      <li><a href="#units-and-conventions">Units and conventions</a></li>
+      <li><a href="#the-frame-loop">The frame loop</a></li>
+      <li><a href="#drawontop">drawOnTop()</a></li>
+      <li><a href="#gameobject">GameObject</a><ul class="sub"><li><a href="#creating-a-game-object">Creating a game object</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#object-options">Object options</a></li><li><a href="#position-and-size">Position and size</a></li><li><a href="#movement">Movement</a></li><li><a href="#physical-properties">Physical properties</a></li><li><a href="#appearance">Appearance</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#animation">Animation</a></li><li><a href="#groups-and-removal">Groups and removal</a></li><li><a href="#extending-gameobject">Extending GameObject</a></li></ul></li>
+      <li><a href="#gamegroup">GameGroup</a><ul class="sub"><li><a href="#creating-a-group">Creating a group</a></li><li><a href="#group-members">Group members</a></li><li><a href="#looping-and-searching">Looping and searching</a></li><li><a href="#changing-and-removing">Changing and removing</a></li><li><a href="#group-collisions">Group collisions</a></li></ul></li>
+      <li><a href="#gameworld">GameWorld</a><ul class="sub"><li><a href="#world-options">World options</a></li><li><a href="#world-properties">World properties</a></li><li><a href="#world-methods">World methods</a></li><li><a href="#more-than-one-world">More than one world</a></li><li><a href="#walls">Walls</a></li><li><a href="#joints">Joints</a></li></ul></li>
+      <li><a href="#gamemanager">GameManager</a><ul class="sub"><li><a href="#game-manager-properties">Game manager properties</a></li><li><a href="#game-manager-methods">Game manager methods</a></li><li><a href="#game-manager-callbacks">Game manager callbacks</a></li></ul></li>
+      <li><a href="#gamecamera">GameCamera</a></li>
+      <li><a href="#gamelink">GameLink</a></li>
+      <li><a href="#mochi">Mochi</a><ul class="sub"><li><a href="#creating-mochi">Creating Mochi</a></li><li><a href="#mochi-properties">Mochi properties</a></li><li><a href="#mochi-methods">Mochi methods</a></li><li><a href="#extending-mochi">Extending Mochi</a></li></ul></li>
+      <li><a href="#the-gameobjects-namespace">The GameObjects namespace</a></li>
+      <li><a href="#collision-targets-and-callbacks">Collision targets and callbacks</a></li>
+      <li><a href="#input-mouse-and-keys">Input: mouse and keys</a><ul class="sub"><li><a href="#keyboard">Keyboard</a></li><li><a href="#key-codes">Key codes</a></li><li><a href="#mouse-p5js">Mouse (p5.js)</a></li><li><a href="#gameobjects-mouse-extras">GameObjects mouse extras</a></li><li><a href="#touch-screens">Touch screens</a></li></ul></li>
+      <li><a href="#color-names">Color names</a></li>
+    </ul>
+    <div class="sidebar-ref">
+      <a href="getting-started.html"><span class="ref-icon learn">?</span> Learn GameObjects</a>
+    </div>
+    <div class="sidebar-foot">
+      <a href="index.html">← Home</a>
+    </div>
+  </nav>
+  <main class="content">
+    <p style="background:#fff4d6;border:1px solid #e8c766;border-radius:8px;padding:10px 14px;color:#5b4700;margin:0 0 18px">You're reading the docs for <strong>GameObjects v0.1</strong>, for sketches that load <code>@v0.1</code>. <a href="../api.html" style="color:#5b4700;font-weight:600">See the latest version</a></p>
+    <p class="section-num">Reference</p>
+<h1 id="gameobjectsjs-api-reference">GameObjects.js API Reference</h1>
+<p>Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the <a href="getting-started.html">guide</a>.</p>
+<p><strong>Version 0.1.0</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+</p>
+<h2 id="loading-the-library">Loading the library</h2>
+<p>Load the scripts in this order in <code>index.html</code>:</p>
+<pre><code class="language-html">&lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;sketch.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p>p5.sound is optional: GameObjects doesn't need it.</p>
+<p>GameObjects adds these globals: <strong><code>world</code></strong> (a <a href="#gameworld">GameWorld</a> created automatically), <strong><code>gameManager</code></strong> (a <a href="#gamemanager">GameManager</a> created automatically), <code>GameWorld</code>, <code>GameObject</code>, <code>GameGroup</code>, <code>GameManager</code>, <code>Mochi</code> and the <code>GameObjects</code> namespace. It works in p5.js global mode and instance mode. If Matter.js isn't loaded first, it throws an error explaining how to fix it.</p>
+<h2 id="units-and-conventions">Units and conventions</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Position, width, height</td>
+<td>pixels; <code>x</code> and <code>y</code> are the <strong>centre</strong> of an object</td>
+</tr>
+<tr>
+<td>Velocity, speed</td>
+<td>pixels per frame</td>
+</tr>
+<tr>
+<td><code>rotation</code>, <code>direction</code>, <code>rotationSpeed</code></td>
+<td>degrees (0 = pointing right, positive = clockwise)</td>
+</tr>
+<tr>
+<td><code>angle</code></td>
+<td>radians</td>
+</tr>
+<tr>
+<td><code>lifespan</code>, <code>frameDelay</code></td>
+<td>frames</td>
+</tr>
+<tr>
+<td>Colors</td>
+<td>anything p5's <code>fill()</code> accepts: a <a href="#color-names">color name</a> like <code>'red'</code>, <code>'#ff8800'</code>, <code>[255, 0, 0]</code>, <code>[255, 0, 0, 128]</code>, a <code>p5.Color</code>, or <code>null</code> for none</td>
+</tr>
+</tbody>
+</table>
+<p>Rotation is always in degrees, whatever <code>angleMode()</code> is set to. Most methods that change an object return the object, so calls can be chained: <code>ball.setPosition(100, 50).setVelocity(3, 0)</code>.</p>
+<h2 id="the-frame-loop">The frame loop</h2>
+<p>Each frame, while a world is current:</p>
+<ol>
+<li><strong>Before <code>draw()</code></strong>, the world's <code>update()</code> runs: mouse dragging, each object's <code>update()</code>, one physics step (collision callbacks run here), then animations, lifespans and the camera.</li>
+<li><strong>Your <code>draw()</code></strong> runs.</li>
+<li><strong>After <code>draw()</code></strong>, the world's <code>draw()</code> draws every link and object (sorted by <code>depth</code>) through the camera.</li>
+<li><strong>Then your <code>drawOnTop()</code></strong> runs, if the sketch has one (see <a href="#drawontop">drawOnTop()</a>).</li>
+</ol>
+<p>For the first 5 seconds a sketch runs, a small "created with GameObjects.org" note is shown in the top right, over everything, then it fades away.</p>
+<p>If your sketch calls <code>world.update()</code> or <code>world.draw()</code> itself, the automatic step is skipped for that frame. Calling <code>update()</code> yourself switches <code>autoUpdate</code> off. Physics runs at a fixed step of 1/60 s per frame, so the game runs in slow motion if the frame rate drops.</p>
+<h2 id="drawontop">drawOnTop()</h2>
+<p>An optional function your sketch can define, like <code>setup()</code> and <code>draw()</code>. If it exists, GameObjects calls it every frame <strong>after</strong> all the game objects are drawn, so whatever it draws is on top: a score, lives, messages, a title or game-over screen.</p>
+<pre><code class="language-js">function draw() {
+  background(220);
+  // game logic: input, rules...
+}
+
+function drawOnTop() {
+  fill(0);
+  textSize(20);
+  text('Score: ' + score, 10, 30);
+}
+</code></pre>
+<ul>
+<li><strong>Optional.</strong> If it isn't defined, nothing changes.</li>
+<li><strong>Screen space.</strong> It's drawn with the transform reset, so the camera doesn't move or zoom it. Use <code>world.camera.begin()</code> / <code>world.camera.end()</code> inside it to draw something in world coordinates.</li>
+<li><strong>Isolated.</strong> Its drawing settings (<code>fill</code>, <code>textAlign</code>, <code>translate</code>, ...) are wrapped in <code>push()</code> / <code>pop()</code>, so they don't affect the next frame.</li>
+<li><strong>Always runs.</strong> It runs even when <code>world.paused</code> is <code>true</code> or <code>world.autoDraw</code> is <code>false</code>.</li>
+<li><strong>Instance mode:</strong> set <code>p.drawOnTop = () =&gt; { ... }</code>.</li>
+<li><strong>Spelling:</strong> if <code>drawOnTop</code> isn't defined but a function with a similar name is (for example <code>drawontop</code> or <code>postdraw</code>), a hint is printed in the console once.</li>
+</ul>
+<hr />
+<h2 id="gameobject">GameObject</h2>
+<p>One physical thing in the game.</p>
+<h3 id="creating-a-game-object">Creating a game object</h3>
+<pre><code class="language-js">new GameObject(x, y)                          // a 40 × 40 box
+new GameObject(x, y, size)                    // a square
+new GameObject(x, y, width, height)
+new GameObject(x, y, width, height, options)
+new GameObject(x, y, size, options)
+new GameObject(options)                       // options.x, options.y, options.width, options.height
+</code></pre>
+<p>If <code>x</code> and <code>y</code> are missing, the object is placed at the centre of the canvas. The new object is added to the current world (or <code>options.world</code>) and to <code>world.objects</code>.</p>
+<h3 id="shapes">Shapes</h3>
+<p>Set with the <code>shape</code> option. Once made, <code>obj.shape</code> is read only.</p>
+<table>
+<thead>
+<tr>
+<th><code>shape</code></th>
+<th>Size</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'box'</code> (default)</td>
+<td><code>width</code> × <code>height</code></td>
+<td><code>cornerRadius</code> rounds the corners. <code>'rect'</code> and <code>'rectangle'</code> also work.</td>
+</tr>
+<tr>
+<td><code>'circle'</code></td>
+<td><code>width</code> is the diameter</td>
+<td>Draws a line from the centre so you can see it roll (<code>showRotation</code>)</td>
+</tr>
+<tr>
+<td><code>'triangle'</code></td>
+<td><code>width</code> is the diameter</td>
+<td>Equal sides, one point facing right at rotation 0</td>
+</tr>
+<tr>
+<td><code>'polygon'</code></td>
+<td><code>width</code> is the diameter</td>
+<td><code>sides</code> sets the number of sides (default <code>6</code>)</td>
+</tr>
+<tr>
+<td><code>'custom'</code></td>
+<td>from the points</td>
+<td>Give <code>vertices: [[x, y], ...]</code> around the centre. They should make a convex shape.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="object-options">Object options</h3>
+<p>Every option can also be read and changed later as a property, unless it's marked otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shape</code></td>
+<td><code>'box'</code></td>
+<td>See <a href="#shapes">Shapes</a> (only when creating)</td>
+</tr>
+<tr>
+<td><code>sides</code></td>
+<td><code>6</code></td>
+<td>Sides of a <code>'polygon'</code> (only when creating)</td>
+</tr>
+<tr>
+<td><code>vertices</code></td>
+<td></td>
+<td>Points of a custom shape (only when creating)</td>
+</tr>
+<tr>
+<td><code>cornerRadius</code></td>
+<td><code>0</code></td>
+<td>Rounded corners for boxes (set only when creating)</td>
+</tr>
+<tr>
+<td><code>isStatic</code></td>
+<td><code>false</code></td>
+<td>Never moved by physics</td>
+</tr>
+<tr>
+<td><code>isSensor</code></td>
+<td><code>false</code></td>
+<td>Detects touches but doesn't collide</td>
+</tr>
+<tr>
+<td><code>bounce</code></td>
+<td><code>0.2</code></td>
+<td><code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td><code>friction</code></td>
+<td><code>0</code></td>
+<td><code>0</code> (ice) to <code>1</code> (sticky). No grip unless you set it.</td>
+</tr>
+<tr>
+<td><code>airFriction</code></td>
+<td><code>0</code></td>
+<td>Slows the object down all the time. Nothing slows down unless you set it.</td>
+</tr>
+<tr>
+<td><code>density</code></td>
+<td><code>0.001</code></td>
+<td>Weight per area</td>
+</tr>
+<tr>
+<td><code>mass</code></td>
+<td>from density</td>
+<td>Total weight</td>
+</tr>
+<tr>
+<td><code>rotation</code></td>
+<td><code>0</code></td>
+<td>Starting angle in degrees</td>
+</tr>
+<tr>
+<td><code>fixedRotation</code></td>
+<td><code>false</code></td>
+<td>Never spins</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>random pastel</td>
+<td>The fill color (what p5's <code>fill()</code> sets), or <code>null</code> for none. Can also be set with the <a href="#appearance"><code>fill()</code></a> method. Any p5 color works, including the 148 <a href="#color-names">color names</a>.</td>
+</tr>
+<tr>
+<td><code>stroke</code></td>
+<td><code>0</code> (black)</td>
+<td>The outline color (what p5's <code>stroke()</code> sets), or <code>null</code> for none</td>
+</tr>
+<tr>
+<td><code>strokeWeight</code></td>
+<td><code>1</code></td>
+<td>Outline thickness</td>
+</tr>
+<tr>
+<td><code>opacity</code></td>
+<td><code>255</code></td>
+<td><code>0</code> to <code>255</code></td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>null</code></td>
+<td>A <code>p5.Image</code> or <code>p5.Graphics</code>, stretched to the object's size</td>
+</tr>
+<tr>
+<td><code>imageOffsetX</code>, <code>imageOffsetY</code></td>
+<td><code>0</code></td>
+<td>Move the picture inside the object</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td><code>null</code></td>
+<td>Text drawn at the centre</td>
+</tr>
+<tr>
+<td><code>labelColor</code>, <code>labelSize</code></td>
+<td><code>0</code>, <code>14</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>visible</code></td>
+<td><code>true</code></td>
+<td><code>false</code> hides it (it still collides)</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td><code>0</code></td>
+<td>Higher numbers are drawn on top</td>
+</tr>
+<tr>
+<td><code>flipX</code>, <code>flipY</code></td>
+<td><code>false</code></td>
+<td>Mirror the drawing</td>
+</tr>
+<tr>
+<td><code>showRotation</code></td>
+<td><code>true</code></td>
+<td>Line on circles showing rotation</td>
+</tr>
+<tr>
+<td><code>draggable</code></td>
+<td><code>false</code></td>
+<td>Can be dragged with the mouse</td>
+</tr>
+<tr>
+<td><code>lifespan</code></td>
+<td><code>Infinity</code></td>
+<td>Frames until the object destroys itself</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>''</code></td>
+<td>For your own use</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>{}</code></td>
+<td>For your own information: <code>obj.data.health = 3</code></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td></td>
+<td>A GameGroup (or array of groups) to join (only when creating)</td>
+</tr>
+<tr>
+<td><code>world</code></td>
+<td>the current world</td>
+<td>The world to add the object to (only when creating)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="position-and-size">Position and size</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code>, <code>y</code></td>
+<td>Centre position. Setting it teleports the object.</td>
+</tr>
+<tr>
+<td><code>setPosition(x, y)</code></td>
+<td>Teleport. Keeps the velocity.</td>
+</tr>
+<tr>
+<td><code>rotation</code></td>
+<td>Angle in degrees</td>
+</tr>
+<tr>
+<td><code>angle</code></td>
+<td>Angle in radians</td>
+</tr>
+<tr>
+<td><code>lookAt(x, y)</code>, <code>lookAt(obj)</code></td>
+<td>Turn to face a point or object, and stop spinning</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>height</code></td>
+<td>Size. Setting either resizes the physics shape. For circles, triangles and polygons, both change together.</td>
+</tr>
+<tr>
+<td><code>setSize(width, height)</code></td>
+<td>Resize. <code>height</code> defaults to <code>width</code>.</td>
+</tr>
+<tr>
+<td><code>distanceTo(x, y)</code>, <code>distanceTo(obj)</code></td>
+<td>Distance from the centre, in pixels</td>
+</tr>
+<tr>
+<td><code>isOffscreen(margin)</code></td>
+<td><code>true</code> when the object is completely outside the camera's view, plus <code>margin</code> pixels (default <code>0</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Moving static objects:</strong> setting <code>x</code>, <code>y</code>, <code>rotation</code> or calling <code>setPosition()</code> on a static object in steps smaller than 50 px (or 0.5 radians) each frame counts as sliding, so things standing on it are carried along. Bigger jumps are teleports.</p>
+<h3 id="movement">Movement</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>velocityX</code>, <code>velocityY</code></td>
+<td>Velocity in pixels per frame</td>
+</tr>
+<tr>
+<td><code>setVelocity(vx, vy)</code></td>
+<td>Set both parts</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>Pixels per frame. Setting it keeps the direction.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>Direction of travel in degrees. Setting it keeps the speed.</td>
+</tr>
+<tr>
+<td><code>rotationSpeed</code></td>
+<td>Spin in degrees per frame</td>
+</tr>
+<tr>
+<td><code>push(vx, vy)</code></td>
+<td>Add to the velocity. Ignores weight.</td>
+</tr>
+<tr>
+<td><code>applyForce(fx, fy)</code></td>
+<td>Push from the centre. Heavier objects move less. Values around <code>0.1</code>–<code>5</code> suit objects of normal size.</td>
+</tr>
+<tr>
+<td><code>moveToward(x, y, speed)</code>, <code>moveToward(obj, speed)</code></td>
+<td>Point the velocity at a target. <code>speed</code> defaults to <code>3</code>. Slows down to arrive exactly.</td>
+</tr>
+<tr>
+<td><code>moveForward(speed)</code></td>
+<td>Move the way the object is facing (its <code>rotation</code>). <code>speed</code> defaults to <code>3</code>.</td>
+</tr>
+<tr>
+<td><code>stop()</code></td>
+<td>Zero velocity and spin</td>
+</tr>
+</tbody>
+</table>
+<h3 id="physical-properties">Physical properties</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isStatic</code></td>
+<td>Never moved by physics. Can be switched on and off.</td>
+</tr>
+<tr>
+<td><code>isSensor</code></td>
+<td>Overlaps instead of colliding, but still reports touches</td>
+</tr>
+<tr>
+<td><code>bounce</code></td>
+<td><code>0</code> to <code>1</code>. Two touching objects use the higher bounce.</td>
+</tr>
+<tr>
+<td><code>friction</code></td>
+<td><code>0</code> to <code>1</code>. Two touching objects use the lower friction.</td>
+</tr>
+<tr>
+<td><code>airFriction</code></td>
+<td>Slowing down over time</td>
+</tr>
+<tr>
+<td><code>density</code></td>
+<td>Changing it updates the mass</td>
+</tr>
+<tr>
+<td><code>mass</code></td>
+<td>Total weight</td>
+</tr>
+<tr>
+<td><code>fixedRotation</code></td>
+<td>Never spins</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>The Matter.js body, for advanced use</td>
+</tr>
+<tr>
+<td><code>world</code></td>
+<td>The GameWorld the object belongs to (read only)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="appearance">Appearance</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code></td>
+<td>The fill color, or <code>null</code> for none</td>
+</tr>
+<tr>
+<td><code>fill(...)</code></td>
+<td>Set <code>color</code> using the same arguments as p5's <code>fill()</code>: <code>obj.fill('red')</code>, <code>obj.fill(255, 0, 0)</code>, <code>obj.fill(0, 128)</code>, <code>obj.fill(null)</code>. Returns the object.</td>
+</tr>
+<tr>
+<td><code>stroke</code>, <code>strokeWeight</code></td>
+<td>The outline color (or <code>null</code> for none) and its thickness</td>
+</tr>
+<tr>
+<td><code>opacity</code></td>
+<td><code>0</code> (invisible) to <code>255</code> (solid)</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>A picture instead of a shape</td>
+</tr>
+<tr>
+<td><code>imageOffsetX</code>, <code>imageOffsetY</code></td>
+<td>Move the picture inside the object</td>
+</tr>
+<tr>
+<td><code>label</code>, <code>labelColor</code>, <code>labelSize</code></td>
+<td>Text at the centre</td>
+</tr>
+<tr>
+<td><code>visible</code></td>
+<td>Hide or show</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>Drawing order</td>
+</tr>
+<tr>
+<td><code>flipX</code>, <code>flipY</code></td>
+<td>Mirror</td>
+</tr>
+<tr>
+<td><code>showRotation</code></td>
+<td>Line on circles</td>
+</tr>
+<tr>
+<td><code>draw()</code></td>
+<td>Draw the object now. The world normally does this.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="collisions">Collisions</h3>
+<p>See <a href="#collision-targets-and-callbacks">Collision targets and callbacks</a> for what <code>target</code> can be.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onCollide(target, fn)</code></td>
+<td>object</td>
+<td>Run <code>fn(thisObject, other)</code> once, when touching starts</td>
+</tr>
+<tr>
+<td><code>onCollideEnd(target, fn)</code></td>
+<td>object</td>
+<td>Run <code>fn(thisObject, other)</code> once, when touching stops</td>
+</tr>
+<tr>
+<td><code>whileTouching(target, fn)</code></td>
+<td>object</td>
+<td>Run <code>fn(thisObject, other)</code> every frame while touching</td>
+</tr>
+<tr>
+<td><code>isTouching(target)</code></td>
+<td>boolean</td>
+<td>Touching right now?</td>
+</tr>
+<tr>
+<td><code>getTouching()</code></td>
+<td>array</td>
+<td>Everything touching this object</td>
+</tr>
+<tr>
+<td><code>ignore(target)</code></td>
+<td>object</td>
+<td>Pass through <code>target</code> without colliding or reporting touches. Up to 30 objects or groups can have <code>ignore()</code> rules at the same time; destroying an object or calling <code>unignore()</code> frees its place. Prefer ignoring a whole group.</td>
+</tr>
+<tr>
+<td><code>unignore(target)</code></td>
+<td>object</td>
+<td>Collide with <code>target</code> again</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mouse">Mouse</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isMouseOver()</code></td>
+<td><code>true</code> if the mouse is over the object's shape (uses world coordinates)</td>
+</tr>
+<tr>
+<td><code>draggable</code></td>
+<td>Can be grabbed and thrown. Static objects are moved directly.</td>
+</tr>
+<tr>
+<td><code>isDragging</code></td>
+<td><code>true</code> while the object is being dragged (read only)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="animation">Animation</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addAnimation(name, frames, frameDelay, loop)</code></td>
+<td>Add an animation. <code>frames</code> is an array of <code>p5.Image</code> or <code>p5.Graphics</code>. <code>frameDelay</code> (default <code>6</code>) is how many frames each picture is shown. <code>loop</code> defaults to <code>true</code>. The first animation added starts playing.</td>
+</tr>
+<tr>
+<td><code>playAnimation(name, restart)</code></td>
+<td>Switch animation. If it's already playing it carries on, unless <code>restart</code> is <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>pauseAnimation()</code></td>
+<td>Freeze on the current frame</td>
+</tr>
+<tr>
+<td><code>animation</code></td>
+<td>Name of the current animation, or <code>null</code> (read only)</td>
+</tr>
+<tr>
+<td><code>animationFrame</code></td>
+<td>Index of the current picture. Can be set.</td>
+</tr>
+<tr>
+<td><code>animationDone</code></td>
+<td><code>true</code> when a non-looping animation has finished (read only)</td>
+</tr>
+</tbody>
+</table>
+<p>A playing animation is drawn instead of <code>image</code> and the shape. Use <a href="#the-gameobjects-namespace"><code>GameObjects.spriteSheet()</code></a> to cut frames out of a sheet.</p>
+<h3 id="groups-and-removal">Groups and removal</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>groups</code></td>
+<td>Array of the groups the object is in (read only)</td>
+</tr>
+<tr>
+<td><code>isIn(group)</code></td>
+<td>Is the object in this group?</td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Remove from the world, every group, joints, the camera and the mouse. Safe inside collision callbacks.</td>
+</tr>
+<tr>
+<td><code>destroyed</code></td>
+<td><code>true</code> once destroyed</td>
+</tr>
+<tr>
+<td><code>lifespan</code></td>
+<td>Frames left before it destroys itself (<code>Infinity</code> = never)</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>data</code></td>
+<td>Your own information</td>
+</tr>
+</tbody>
+</table>
+<h3 id="extending-gameobject">Extending GameObject</h3>
+<p>Make your own kinds of object with <code>class ... extends GameObject</code> and override these two methods:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>update()</code></td>
+<td>Runs once every frame, just before the physics step. Empty by default.</td>
+</tr>
+<tr>
+<td><code>drawShape(p)</code></td>
+<td>Draws the object. <code>(0, 0)</code> is the object's centre, the drawing is already rotated and flipped, and <code>rectMode</code>, <code>ellipseMode</code> and <code>imageMode</code> are <code>CENTER</code>. <code>p</code> is the p5 instance: use <code>p.fill()</code>, <code>p.rect()</code> and so on.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">class Enemy extends GameObject {
+  constructor(x, y) {
+    super(x, y, 30, { fixedRotation: true });
+    this.data.health = 3;
+  }
+  update() {
+    this.moveToward(player, 2);
+  }
+  drawShape(p) {
+    p.fill('purple');
+    p.circle(0, 0, this.width);
+  }
+}
+</code></pre>
+<p>Don't give your class its own property with a built-in name, like <code>speed = 5</code> or <code>x = 0</code> at the top of the class. That makes a plain property that hides the real one, so <code>enemy.speed = 10</code> would do nothing. Use a different name (<code>topSpeed</code>), or set the built-in one in the constructor after <code>super()</code>: <code>this.speed = 5</code>. GameObjects prints a warning in the console if it finds one.</p>
+<hr />
+<h2 id="gamegroup">GameGroup</h2>
+<p>A collection of game objects. An object can be in any number of groups.</p>
+<h3 id="creating-a-group">Creating a group</h3>
+<pre><code class="language-js">let coins = new GameGroup();
+let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, color: 'gold' });
+</code></pre>
+<p>The optional object holds <strong>defaults</strong> for objects made with <code>create()</code>. Its <code>name</code> (if given) becomes the group's <code>name</code>. Each member gets its own copy of <code>data</code>, so <code>new GameGroup({ data: { hp: 3 } })</code> gives every enemy its own <code>hp</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaults</code></td>
+<td>The defaults used by <code>create()</code>. Can be changed.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>For your own use</td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-members">Group members</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create(x, y, width, height, options)</code></td>
+<td>GameObject</td>
+<td>Make a new object with the group's defaults (overridden by <code>options</code>) and add it to the group. Takes the same arguments as <code>new GameObject()</code>. Members don't inherit the group's <code>name</code>, but a <code>name</code> in <code>options</code> is used.</td>
+</tr>
+<tr>
+<td><code>add(...objects)</code></td>
+<td>group</td>
+<td>Add objects or arrays of objects. Destroyed objects and existing members are skipped.</td>
+</tr>
+<tr>
+<td><code>remove(obj)</code></td>
+<td>group</td>
+<td>Take an object out of the group. It stays in the world.</td>
+</tr>
+<tr>
+<td><code>has(obj)</code></td>
+<td>boolean</td>
+<td>Is the object in this group?</td>
+</tr>
+<tr>
+<td><code>length</code>, <code>size</code></td>
+<td>number</td>
+<td>Number of objects</td>
+</tr>
+<tr>
+<td><code>[i]</code>, <code>get(i)</code></td>
+<td>GameObject</td>
+<td>Object at position <code>i</code>: <code>group[0]</code> is the first. Reading only: <code>group[i] = obj</code> does nothing (use <code>add()</code>).</td>
+</tr>
+<tr>
+<td><code>first</code>, <code>last</code></td>
+<td>GameObject</td>
+<td>First and last object</td>
+</tr>
+<tr>
+<td><code>random()</code></td>
+<td>GameObject</td>
+<td>A random member</td>
+</tr>
+</tbody>
+</table>
+<h3 id="looping-and-searching">Looping and searching</h3>
+<p>Groups can be looped over with <code>for (let obj of group)</code>, or with an index and <code>group[i]</code>. It's safe to destroy objects while looping with <code>for...of</code>.</p>
+<p>A group is <strong>not an array</strong>: it reads like one (<code>group[i]</code>, <code>length</code>, <code>for...of</code>), but assigning <code>group[i] = obj</code> does nothing, and array methods it doesn't list below, like <code>push()</code> and <code>sort()</code>, don't exist. <code>toArray()</code> gives you a real array.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forEach(fn)</code></td>
+<td>group</td>
+<td>Run <code>fn(obj, index)</code> for each member</td>
+</tr>
+<tr>
+<td><code>filter(fn)</code>, <code>map(fn)</code></td>
+<td>array</td>
+<td>Like the array methods</td>
+</tr>
+<tr>
+<td><code>find(fn)</code></td>
+<td>GameObject</td>
+<td>First member where <code>fn(obj)</code> is true</td>
+</tr>
+<tr>
+<td><code>some(fn)</code>, <code>every(fn)</code></td>
+<td>boolean</td>
+<td>Like the array methods</td>
+</tr>
+<tr>
+<td><code>toArray()</code></td>
+<td>array</td>
+<td>A copy of the members as a plain array</td>
+</tr>
+<tr>
+<td><code>closestTo(x, y)</code>, <code>closestTo(obj)</code></td>
+<td>GameObject</td>
+<td>The nearest member (an object is never closest to itself)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="changing-and-removing">Changing and removing</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set(properties)</code></td>
+<td>group</td>
+<td>Assign properties to every member: <code>group.set({ color: 'red', bounce: 1 })</code></td>
+</tr>
+<tr>
+<td><code>destroyAll()</code></td>
+<td>group</td>
+<td>Destroy every member</td>
+</tr>
+<tr>
+<td><code>draw()</code></td>
+<td>group</td>
+<td>Draw the members now, sorted by <code>depth</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-collisions">Group collisions</h3>
+<p>The same as for a single object, but they apply to <strong>every</strong> member, including ones added later. In callbacks, the first argument is the member involved.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onCollide(target, fn)</code></td>
+<td>group</td>
+<td><code>fn(member, other)</code> once, when touching starts</td>
+</tr>
+<tr>
+<td><code>onCollideEnd(target, fn)</code></td>
+<td>group</td>
+<td><code>fn(member, other)</code> once, when touching stops</td>
+</tr>
+<tr>
+<td><code>whileTouching(target, fn)</code></td>
+<td>group</td>
+<td><code>fn(member, other)</code> every frame while touching</td>
+</tr>
+<tr>
+<td><code>isTouching(target)</code></td>
+<td>boolean</td>
+<td>Is any member touching <code>target</code>?</td>
+</tr>
+<tr>
+<td><code>ignore(target)</code></td>
+<td>group</td>
+<td>Members pass through <code>target</code>. <code>group.ignore(group)</code> makes members ignore each other.</td>
+</tr>
+<tr>
+<td><code>unignore(target)</code></td>
+<td>group</td>
+<td>Collide again</td>
+</tr>
+</tbody>
+</table>
+<p><code>ignore()</code> can be used by up to 30 different groups and objects. Ignores add up: an object in a group that ignores walls won't hit walls, even if it's in other groups too.</p>
+<hr />
+<h2 id="gameworld">GameWorld</h2>
+<p>The physics world: gravity, every object, the camera, joints and drawing.</p>
+<p><strong>You don't need to make one.</strong> GameObjects creates a world when it loads and makes it available as the global <strong><code>world</code></strong>. Change its settings in <code>setup()</code>:</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  world.gravityY = 0;      // a top-down game
+  world.debug = true;
+  new GameObject(100, 100, 40);
+}
+</code></pre>
+<p>You can still make a world yourself, for example to pass options all at once. Making a world makes it the <strong>current</strong> world, the one new objects go into and the one <code>world</code> refers to:</p>
+<pre><code class="language-js">world = new GameWorld({ gravityY: 0, debug: true });
+</code></pre>
+<p>If your sketch declares its own <code>let world</code>, your variable is used instead of the built-in one, and the old style keeps working: <code>let world;</code> then <code>world = new GameWorld();</code> in <code>setup()</code>.</p>
+<h3 id="world-options">World options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gravityX</code></td>
+<td><code>0</code></td>
+<td>Sideways gravity</td>
+</tr>
+<tr>
+<td><code>gravityY</code></td>
+<td><code>1</code></td>
+<td>Downward gravity. Use <code>0</code> for space or top-down games.</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td><code>false</code></td>
+<td>Draw physics outlines (see <code>debug</code> below)</td>
+</tr>
+<tr>
+<td><code>autoUpdate</code></td>
+<td><code>true</code></td>
+<td>Update automatically before <code>draw()</code></td>
+</tr>
+<tr>
+<td><code>autoDraw</code></td>
+<td><code>true</code></td>
+<td>Draw automatically after <code>draw()</code>. Turn it off to call <code>world.draw()</code> yourself at a different moment. For text on top, use <a href="#drawontop"><code>drawOnTop()</code></a> instead.</td>
+</tr>
+<tr>
+<td><code>timeScale</code></td>
+<td><code>1</code></td>
+<td>Speed of time: <code>0.5</code> is slow motion</td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td><code>null</code></td>
+<td>If set, the world clears the canvas with this color before drawing</td>
+</tr>
+</tbody>
+</table>
+<h3 id="world-properties">World properties</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gravityX</code>, <code>gravityY</code></td>
+<td>number</td>
+<td>Gravity. Read or change any time.</td>
+</tr>
+<tr>
+<td><code>objects</code></td>
+<td>GameGroup</td>
+<td>Every object in the world</td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td>GameCamera</td>
+<td>The camera (see <a href="#gamecamera">GameCamera</a>)</td>
+</tr>
+<tr>
+<td><code>paused</code></td>
+<td>boolean</td>
+<td><code>true</code> freezes physics, animations and lifespans. Objects are still drawn.</td>
+</tr>
+<tr>
+<td><code>timeScale</code></td>
+<td>number</td>
+<td><code>1</code> is normal, <code>0.3</code> slow motion, <code>2</code> fast</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td>boolean</td>
+<td>Draws every physics outline: green normally, red while touching, orange for sensors, with a magenta cross at each centre</td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td>color or <code>null</code></td>
+<td>Clears the canvas before the world draws</td>
+</tr>
+<tr>
+<td><code>autoUpdate</code>, <code>autoDraw</code></td>
+<td>boolean</td>
+<td>Automatic update and draw (see <a href="#the-frame-loop">The frame loop</a>)</td>
+</tr>
+<tr>
+<td><code>mouseX</code>, <code>mouseY</code></td>
+<td>number</td>
+<td>Mouse position in <strong>world</strong> coordinates (read only). Differs from p5's <code>mouseX</code> once the camera moves.</td>
+</tr>
+<tr>
+<td><code>mouse</code></td>
+<td><code>{ x, y }</code></td>
+<td>Both of the above at once (read only)</td>
+</tr>
+<tr>
+<td><code>dragging</code></td>
+<td>GameObject or <code>null</code></td>
+<td>The object being dragged with the mouse (read only)</td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td>array of GameLink</td>
+<td>Every joint in the world (read only)</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>number</td>
+<td>How many physics steps have run (read only)</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td>Matter.Engine</td>
+<td>The Matter.js engine, for advanced use</td>
+</tr>
+</tbody>
+</table>
+<h3 id="world-methods">World methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setGravity(x, y)</code></td>
+<td>world</td>
+<td>Set both parts of gravity</td>
+</tr>
+<tr>
+<td><code>update()</code></td>
+<td>world</td>
+<td>Run one frame: dragging, <code>update()</code> on each object, physics, collisions, animations, lifespans, camera. Called automatically.</td>
+</tr>
+<tr>
+<td><code>draw()</code></td>
+<td>world</td>
+<td>Draw all links and objects through the camera. Called automatically.</td>
+</tr>
+<tr>
+<td><code>addWalls(options)</code></td>
+<td>GameGroup</td>
+<td>Static walls around the canvas. See <a href="#walls">Walls</a>.</td>
+</tr>
+<tr>
+<td><code>connect(a, b, options)</code></td>
+<td>GameLink</td>
+<td>Join two objects. See <a href="#joints">Joints</a>.</td>
+</tr>
+<tr>
+<td><code>pin(obj, x, y, options)</code></td>
+<td>GameLink</td>
+<td>Pin an object to a point in the world. See <a href="#joints">Joints</a>.</td>
+</tr>
+<tr>
+<td><code>objectsAt(x, y)</code></td>
+<td>array</td>
+<td>Objects under a point (world coordinates)</td>
+</tr>
+<tr>
+<td><code>raycast(x1, y1, x2, y2, width)</code></td>
+<td>array</td>
+<td>Objects crossed by a line, nearest to <code>(x1, y1)</code> first. <code>width</code> defaults to <code>1</code>.</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>world</td>
+<td>Destroy every object and link. Groups keep their settings and collision rules.</td>
+</tr>
+<tr>
+<td><code>makeCurrent()</code></td>
+<td>world</td>
+<td>Make this the current world: new objects go into it, it runs automatically, and the global <code>world</code> refers to it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="more-than-one-world">More than one world</h3>
+<p>Most games need only one world. Use <code>world.clear()</code> to restart or change levels. A second world is useful when you want two separate physics scenes, such as a title screen with its own falling letters while a paused game waits underneath.</p>
+<ul>
+<li>Only the <strong>current</strong> world (the newest, or the one you called <code>makeCurrent()</code> on) updates and draws by itself. Run any other world with <code>otherWorld.update()</code> and <code>otherWorld.draw()</code>.</li>
+<li>New objects go into the current world, or the world given in their <code>world</code> option. Objects can't move between worlds.</li>
+<li>The limit of 30 groups/objects using <code>ignore()</code> is shared by all worlds.</li>
+</ul>
+<h3 id="walls">Walls</h3>
+<p><code>world.addWalls(options)</code> makes four static walls around the canvas (or around any rectangle you give it) and returns them as a GameGroup. The group also has <code>top</code>, <code>bottom</code>, <code>left</code> and <code>right</code> properties.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code>, <code>y</code>, <code>width</code>, <code>height</code></td>
+<td>the canvas</td>
+<td>The area to wall in</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td><code>100</code></td>
+<td>Wall thickness. The walls sit just outside the area.</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>stroke</code></td>
+<td><code>null</code></td>
+<td>Invisible by default</td>
+</tr>
+<tr>
+<td><code>bounce</code>, <code>friction</code></td>
+<td><code>0.2</code>, <code>0</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>top</code></td>
+<td><code>true</code></td>
+<td><code>false</code> leaves the top open</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">let walls = world.addWalls();
+walls.bottom.destroy();                                    // an open bottom, like Breakout
+world.addWalls({ x: 0, y: 0, width: 2000, height: 1400 }); // a big level
+</code></pre>
+<h3 id="joints">Joints</h3>
+<p><code>world.connect(a, b, options)</code> joins two GameObjects. <code>world.pin(obj, x, y, options)</code> joins one object to a fixed point in the world (<code>x</code> and <code>y</code> default to the object's position). Both return a <a href="#gamelink">GameLink</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th><code>connect</code> default</th>
+<th><code>pin</code> default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>length</code></td>
+<td>current distance</td>
+<td>current distance</td>
+<td>Distance to keep</td>
+</tr>
+<tr>
+<td><code>stiffness</code></td>
+<td><code>0.7</code></td>
+<td><code>1</code></td>
+<td><code>1</code> = solid rod, <code>0.01</code> = very stretchy</td>
+</tr>
+<tr>
+<td><code>damping</code></td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td><code>0</code> to <code>1</code>. Higher values stop the wobbling sooner.</td>
+</tr>
+<tr>
+<td><code>offsetA</code>, <code>offsetB</code></td>
+<td><code>{x: 0, y: 0}</code></td>
+<td></td>
+<td><code>connect</code>: attach points on <code>a</code> and <code>b</code>, from their centres</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td></td>
+<td><code>{x: 0, y: 0}</code></td>
+<td><code>pin</code>: attach point on the object, from its centre</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">world.connect(a, b, { length: 100, stiffness: 0.02, damping: 0.05 });  // a spring
+world.pin(ball, 320, 40);                                             // a pendulum
+</code></pre>
+<hr />
+<h2 id="gamemanager">GameManager</h2>
+<p>Every sketch has one, as <strong><code>gameManager</code></strong>, created automatically. It keeps the score and the level, knows whether the game is on, and calls your callback functions when the game and its levels start and end.</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  gameManager.levels = 3;
+  gameManager.startGame();          // calls gameStarted(), then levelStarted(1)
+}
+
+function levelStarted(level) {
+  world.clear();
+  // build level 1, 2 or 3
+}
+
+function draw() {
+  if (player.isTouching(exit)) gameManager.endLevel();   // levelEnded(1), then levelStarted(2)
+  if (player.y &gt; height) gameManager.endGame();          // gameEnded(false)
+}
+</code></pre>
+<h3 id="game-manager-properties">Game manager properties</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score</code></td>
+<td>number</td>
+<td>The score. <code>startGame()</code> sets it to <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>highScore</code></td>
+<td>number</td>
+<td>The best score since the page loaded. Updated whenever <code>score</code> goes above it. Set it from <code>getItem()</code> to remember it between visits.</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>number</td>
+<td>The current level: <code>1</code> for the first, <code>0</code> before the game starts</td>
+</tr>
+<tr>
+<td><code>levels</code></td>
+<td>number</td>
+<td>How many levels the game has. Finishing the last one ends the game with <code>won</code> set to <code>true</code>. Default <code>Infinity</code> (levels never run out).</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>string</td>
+<td><code>'title'</code> before the first <code>startGame()</code>, <code>'playing'</code> while the game is on, <code>'over'</code> after it ends</td>
+</tr>
+<tr>
+<td><code>isPlaying</code></td>
+<td>boolean</td>
+<td><code>state === 'playing'</code> (read only)</td>
+</tr>
+<tr>
+<td><code>isOver</code></td>
+<td>boolean</td>
+<td><code>state === 'over'</code> (read only)</td>
+</tr>
+<tr>
+<td><code>won</code></td>
+<td>boolean</td>
+<td><code>true</code> if the game ended because the last level was finished</td>
+</tr>
+</tbody>
+</table>
+<h3 id="game-manager-methods">Game manager methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>startGame()</code></td>
+<td>gameManager</td>
+<td>Start, or restart: <code>score</code> <code>0</code>, <code>level</code> <code>1</code>, <code>state</code> <code>'playing'</code>. Calls <code>gameStarted()</code>, then <code>levelStarted(1)</code>.</td>
+</tr>
+<tr>
+<td><code>endLevel()</code></td>
+<td>gameManager</td>
+<td>Finish the current level. Calls <code>levelEnded(level)</code>, then <code>levelStarted(level + 1)</code>. After the last level (see <code>levels</code>), it ends the game and calls <code>gameEnded(true)</code> instead. Does nothing unless the game is playing.</td>
+</tr>
+<tr>
+<td><code>restartLevel(options)</code></td>
+<td>gameManager</td>
+<td>Play the current level again from the start: calls <code>levelStarted(level)</code> again (not <code>levelEnded()</code>), and <code>level</code> stays the same. The score goes back to what it was when the level began; pass <code>{ keepScore: true }</code> to keep it. Does nothing unless the game is playing.</td>
+</tr>
+<tr>
+<td><code>endGame()</code></td>
+<td>gameManager</td>
+<td>End the game now. Calls <code>gameEnded(false)</code>. Does nothing unless the game is playing.</td>
+</tr>
+<tr>
+<td><code>addScore(points)</code></td>
+<td>gameManager</td>
+<td>Add to the score (<code>1</code> if left out). A negative number takes points away.</td>
+</tr>
+</tbody>
+</table>
+<p><code>startGame()</code>, <code>endLevel()</code>, <code>restartLevel()</code> and <code>endGame()</code> are all safe to call from anywhere, including inside collision callbacks: if the physics is in the middle of a step, the game manager waits until the step is over. Calling the same one more than once in a single step counts once, so two coins collected together can't skip a level.</p>
+<h3 id="game-manager-callbacks">Game manager callbacks</h3>
+<p>Write any of these functions in your sketch and the game manager calls them. All are optional. In instance mode, put them on the p5 instance (<code>p.gameStarted = () =&gt; {...}</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Called</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gameStarted()</code></td>
+<td>By <code>startGame()</code>, before the first level starts</td>
+</tr>
+<tr>
+<td><code>levelStarted(level)</code></td>
+<td>When a level begins: <code>1</code> straight after <code>gameStarted()</code>, then after each <code>endLevel()</code>, and again after <code>restartLevel()</code></td>
+</tr>
+<tr>
+<td><code>levelEnded(level)</code></td>
+<td>By <code>endLevel()</code>, with the number of the level that was finished</td>
+</tr>
+<tr>
+<td><code>gameEnded(won)</code></td>
+<td>By <code>endGame()</code> (<code>won</code> is <code>false</code>), or after the last level (<code>won</code> is <code>true</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>If GameObjects finds a function whose name differs only in capitals, like <code>gamestarted()</code>, it prints a hint in the console.</p>
+<hr />
+<h2 id="gamecamera">GameCamera</h2>
+<p>Every world has one, as <code>world.camera</code>. It chooses which part of the world is shown. By default it shows the canvas area, so world and screen coordinates match.</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code>, <code>y</code></td>
+<td>The world point at the centre of the screen. Defaults to the centre of the canvas.</td>
+</tr>
+<tr>
+<td><code>zoom</code></td>
+<td><code>1</code> is normal, <code>2</code> is twice as close</td>
+</tr>
+<tr>
+<td><code>follow(obj, ease, offsetX, offsetY)</code></td>
+<td>Follow an object each frame. <code>ease</code> (default <code>0.1</code>) is how much of the gap closes per frame: <code>1</code> locks on. Offsets shift the view. Stops automatically if the object is destroyed.</td>
+</tr>
+<tr>
+<td><code>stopFollowing()</code></td>
+<td>Stop following</td>
+</tr>
+<tr>
+<td><code>reset()</code></td>
+<td>Back to the canvas centre, zoom <code>1</code>, not following</td>
+</tr>
+<tr>
+<td><code>screenToWorld(x, y)</code></td>
+<td>Convert a screen point to <code>{ x, y }</code> in the world</td>
+</tr>
+<tr>
+<td><code>worldToScreen(x, y)</code></td>
+<td>Convert a world point to <code>{ x, y }</code> on the screen</td>
+</tr>
+<tr>
+<td><code>viewBounds()</code></td>
+<td><code>{ left, top, right, bottom }</code> of the visible area, in world coordinates</td>
+</tr>
+<tr>
+<td><code>begin()</code>, <code>end()</code></td>
+<td>Draw your own things in world space between these two calls</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="gamelink">GameLink</h2>
+<p>A joint made by <code>world.connect()</code> or <code>world.pin()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code>, <code>b</code></td>
+<td>The two objects (<code>a</code> is <code>null</code> for a pin)</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>Distance to keep. Can be changed.</td>
+</tr>
+<tr>
+<td><code>stiffness</code></td>
+<td><code>0</code> to <code>1</code>. Can be changed.</td>
+</tr>
+<tr>
+<td><code>visible</code></td>
+<td>Draw the link as a line (default <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>stroke</code>, <code>strokeWeight</code></td>
+<td>Line style (default <code>80</code>, <code>2</code>)</td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Remove the joint. Joints are also removed when either object is destroyed.</td>
+</tr>
+<tr>
+<td><code>destroyed</code></td>
+<td><code>true</code> once removed</td>
+</tr>
+<tr>
+<td><code>constraint</code></td>
+<td>The Matter.js constraint, for advanced use</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="mochi">Mochi</h2>
+<p>A ready-made character: a <code>GameObject</code> with a face. Its eyes blink and look around, it has moods, and it squishes when it lands. It also knows how to walk and jump. Mochi is a <code>GameObject</code>, so everything in the <a href="#gameobject">GameObject</a> section works on it too: collisions, groups, dragging, <code>destroy()</code> and more.</p>
+<pre><code class="language-js">let mochi = new Mochi(200, 100);                              // 48 pixels, rice-cake white
+let pinky = new Mochi(300, 100, 40, { color: 'pink' });       // any size and color
+
+function draw() {
+  let direction = 0;
+  if (keyIsDown(LEFT_ARROW)) direction = -1;
+  if (keyIsDown(RIGHT_ARROW)) direction = 1;
+  mochi.walk(direction);
+}
+
+function keyPressed() {
+  if (key === ' ') mochi.jump();
+}
+</code></pre>
+<h3 id="creating-mochi">Creating Mochi</h3>
+<pre><code class="language-js">new Mochi(x, y)
+new Mochi(x, y, size)
+new Mochi(x, y, size, options)
+new Mochi(x, y, options)        // size 48
+</code></pre>
+<p><code>size</code> is the width and height in pixels (default <code>48</code>). <code>options</code> takes any <a href="#object-options">GameObject option</a>, plus these:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>color</code></td>
+<td><code>'#fbf3e6'</code></td>
+<td>The body color: the creamy white of a rice cake</td>
+</tr>
+<tr>
+<td><code>stroke</code></td>
+<td><code>'#d8c3a8'</code></td>
+<td>The outline color</td>
+</tr>
+<tr>
+<td><code>mood</code></td>
+<td><code>'happy'</code></td>
+<td>The starting mood (see <code>mood</code> below)</td>
+</tr>
+<tr>
+<td><code>walkSpeed</code></td>
+<td><code>4</code></td>
+<td>How fast <code>walk()</code> moves</td>
+</tr>
+<tr>
+<td><code>jumpPower</code></td>
+<td><code>11</code></td>
+<td>How high <code>jump()</code> goes</td>
+</tr>
+<tr>
+<td><code>reactions</code></td>
+<td><code>true</code></td>
+<td>Look surprised after falling from higher than it can jump</td>
+</tr>
+<tr>
+<td><code>naps</code></td>
+<td><code>true</code></td>
+<td>Get sleepy after sitting still for 6 seconds</td>
+</tr>
+<tr>
+<td><code>cheeks</code></td>
+<td><code>true</code></td>
+<td>Draw pink cheeks</td>
+</tr>
+</tbody>
+</table>
+<p>Mochi has <code>fixedRotation: true</code> and rounded corners by default, so it stays upright.</p>
+<h3 id="mochi-properties">Mochi properties</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mood</code></td>
+<td>string</td>
+<td><code>'happy'</code>, <code>'surprised'</code>, <code>'sleepy'</code>, <code>'hurt'</code> or <code>'angry'</code>. Changes the eyes and the mouth.</td>
+</tr>
+<tr>
+<td><code>expression</code></td>
+<td>string</td>
+<td>The face showing right now: a <code>react()</code>, a nap, or the <code>mood</code> (read only)</td>
+</tr>
+<tr>
+<td><code>isOnGround</code></td>
+<td>boolean</td>
+<td><code>true</code> while standing on something solid: the floor, a platform, another object. Not a wall beside it, and not a sensor. (read only)</td>
+</tr>
+<tr>
+<td><code>facing</code></td>
+<td>number</td>
+<td><code>1</code> facing right, <code>-1</code> facing left. <code>walk()</code> sets it.</td>
+</tr>
+<tr>
+<td><code>walkSpeed</code>, <code>jumpPower</code></td>
+<td>number</td>
+<td>Change them any time</td>
+</tr>
+<tr>
+<td><code>reactions</code>, <code>naps</code>, <code>cheeks</code></td>
+<td>boolean</td>
+<td>See the options above</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mochi-methods">Mochi methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>walk(direction)</code></td>
+<td>mochi</td>
+<td><code>-1</code> walk left, <code>1</code> walk right, <code>0</code> stop. Call it every frame (in <code>draw()</code>).</td>
+</tr>
+<tr>
+<td><code>jump(power)</code></td>
+<td>boolean</td>
+<td>Jump, but only when standing on something. Returns <code>true</code> if it jumped. <code>power</code> defaults to <code>jumpPower</code>.</td>
+</tr>
+<tr>
+<td><code>watch(target)</code></td>
+<td>mochi</td>
+<td>The eyes follow <code>target</code>: a GameObject, a point <code>{ x, y }</code>, or <code>'mouse'</code>. <code>watch(null)</code> goes back to looking where it's walking and glancing around.</td>
+</tr>
+<tr>
+<td><code>react(mood, seconds)</code></td>
+<td>mochi</td>
+<td>Show a mood for a moment (default <code>1</code> second), then go back to <code>mood</code></td>
+</tr>
+<tr>
+<td><code>say(text, seconds)</code></td>
+<td>mochi</td>
+<td>A speech bubble above Mochi for a few seconds (default <code>2.5</code>). <code>say('')</code> removes it.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="extending-mochi">Extending Mochi</h3>
+<p>Mochi does all its animation (blinking, squishing, looking around) while it's drawn. So a class that extends Mochi can write its own <code>update()</code> without calling <code>super.update()</code>:</p>
+<pre><code class="language-js">class Hero extends Mochi {
+  update() {
+    if (this.y &gt; height) this.setPosition(100, 100);   // fell off? back to the start
+  }
+}
+</code></pre>
+<p>To draw something extra, like a hat, override <code>drawShape(p)</code>, call <code>super.drawShape(p)</code> first, then draw on top. The drawing is already moved to Mochi's center.</p>
+<hr />
+<h2 id="the-gameobjects-namespace">The GameObjects namespace</h2>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GameObjects.spriteSheet(image, frameWidth, frameHeight, count, start)</code></td>
+<td>Cut a sprite sheet into an array of frames, reading left to right, top to bottom. <code>frameHeight</code> defaults to <code>frameWidth</code>. <code>count</code> (default: all) and <code>start</code> (default <code>0</code>) choose a run of frames.</td>
+</tr>
+<tr>
+<td><code>GameObjects.world</code></td>
+<td>The current world (the same as the global <code>world</code>)</td>
+</tr>
+<tr>
+<td><code>GameObjects.currentWorld</code></td>
+<td>The current world</td>
+</tr>
+<tr>
+<td><code>GameObjects.Matter</code></td>
+<td>The Matter.js library</td>
+</tr>
+<tr>
+<td><code>GameObjects.version</code></td>
+<td><code>'0.1.0'</code></td>
+</tr>
+<tr>
+<td><code>GameObjects.GameWorld</code>, <code>.GameObject</code>, <code>.GameGroup</code>, <code>.GameCamera</code>, <code>.GameLink</code></td>
+<td>The classes</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">let sheet = await loadImage('hero.png');
+let run = GameObjects.spriteSheet(sheet, 48, 48, 4, 4);   // frames 4, 5, 6, 7
+</code></pre>
+<hr />
+<h2 id="collision-targets-and-callbacks">Collision targets and callbacks</h2>
+<p>The collision methods (<code>onCollide</code>, <code>onCollideEnd</code>, <code>whileTouching</code>, <code>isTouching</code>, <code>ignore</code>) take a <strong>target</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a GameObject</td>
+<td>just that object</td>
+</tr>
+<tr>
+<td>a GameGroup</td>
+<td>any member of the group, including members added later</td>
+</tr>
+<tr>
+<td>left out</td>
+<td>anything at all (not for <code>ignore</code>)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">player.onCollide(coins, (me, coin) =&gt; coin.destroy());   // any coin
+ball.onCollide((me, other) =&gt; bumpSound.play());         // anything
+</code></pre>
+<p>Callbacks are given <code>(self, other)</code>. For groups, <code>self</code> is the member involved.</p>
+<ul>
+<li><strong>Timing:</strong> callbacks run during the physics step, before your <code>draw()</code>.</li>
+<li><strong>Destroying:</strong> objects destroyed inside a callback are removed safely after the step.</li>
+<li><strong>Sensors</strong> (<code>isSensor: true</code>) trigger callbacks and <code>isTouching()</code> but don't collide.</li>
+<li><strong>Ignored</strong> pairs never trigger them.</li>
+<li><strong>Changing levels:</strong> do it from <code>draw()</code> (for example after checking <code>isTouching()</code>), not from inside a callback.</li>
+</ul>
+<hr />
+<h2 id="input-mouse-and-keys">Input: mouse and keys</h2>
+<p>GameObjects uses p5.js's own keyboard and mouse tools, and adds a few extras for game objects and the camera. This section lists both. For a walkthrough with demos, see <a href="input-camera.html">Player Input and Camera</a>.</p>
+<h3 id="keyboard">Keyboard</h3>
+<p>These come from p5.js.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keyIsDown(code)</code></td>
+<td><code>true</code> for <strong>every frame</strong> the key is held. Check it in <code>draw()</code> for walking, steering and thrust.</td>
+</tr>
+<tr>
+<td><code>keyPressed()</code></td>
+<td>Write this function and p5 runs it <strong>once</strong> each time a key goes down. Use it for jumping, shooting and pausing.</td>
+</tr>
+<tr>
+<td><code>keyReleased()</code></td>
+<td>Runs once each time a key comes up</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>The last key pressed, as a character: <code>'a'</code>, <code>'A'</code>, <code>' '</code></td>
+</tr>
+<tr>
+<td><code>keyCode</code></td>
+<td>The last key pressed, as a number</td>
+</tr>
+<tr>
+<td><code>keyIsPressed</code></td>
+<td><code>true</code> while any key is held</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">function draw() {
+  if (keyIsDown(LEFT_ARROW)) player.velocityX = -5;   // held
+  if (keyIsDown(RIGHT_ARROW)) player.velocityX = 5;
+}
+
+function keyPressed() {
+  if (key === ' ') player.velocityY = -12;            // once per press
+  if (keyCode === ESCAPE) world.paused = !world.paused;
+}
+</code></pre>
+<h3 id="key-codes">Key codes</h3>
+<p><code>keyIsDown()</code> and <code>keyCode</code> use numbers. p5 names the common ones:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrow keys</td>
+<td><code>LEFT_ARROW</code>, <code>RIGHT_ARROW</code>, <code>UP_ARROW</code>, <code>DOWN_ARROW</code></td>
+</tr>
+<tr>
+<td>Enter, Escape, Backspace, Delete, Tab</td>
+<td><code>ENTER</code>, <code>ESCAPE</code>, <code>BACKSPACE</code>, <code>DELETE</code>, <code>TAB</code></td>
+</tr>
+<tr>
+<td>Shift, Control, Option/Alt</td>
+<td><code>SHIFT</code>, <code>CONTROL</code>, <code>OPTION</code> (<code>ALT</code> in p5 2.x)</td>
+</tr>
+<tr>
+<td>Space bar</td>
+<td><code>32</code></td>
+</tr>
+<tr>
+<td>Letters</td>
+<td>The capital letter's code: <code>65</code> (A) to <code>90</code> (Z), or <code>'W'.charCodeAt(0)</code></td>
+</tr>
+<tr>
+<td>Number keys</td>
+<td><code>48</code> (0) to <code>57</code> (9)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mouse-p5js">Mouse (p5.js)</h3>
+<p>These come from p5.js. <code>mouseX</code> and <code>mouseY</code> are <strong>screen</strong> positions: once the camera moves, use the GameObjects versions below.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mouseX</code>, <code>mouseY</code></td>
+<td>The mouse position on the canvas (screen coordinates)</td>
+</tr>
+<tr>
+<td><code>mouseIsPressed</code></td>
+<td><code>true</code> while a mouse button is held</td>
+</tr>
+<tr>
+<td><code>mouseButton</code></td>
+<td>Which button: <code>LEFT</code>, <code>RIGHT</code> or <code>CENTER</code></td>
+</tr>
+<tr>
+<td><code>mousePressed()</code></td>
+<td>Runs once when a button goes down</td>
+</tr>
+<tr>
+<td><code>mouseReleased()</code></td>
+<td>Runs once when a button comes up</td>
+</tr>
+<tr>
+<td><code>mouseClicked()</code></td>
+<td>Runs once after a full click (down and up)</td>
+</tr>
+<tr>
+<td><code>mouseDragged()</code></td>
+<td>Runs every time the mouse moves with a button held</td>
+</tr>
+<tr>
+<td><code>mouseWheel(event)</code></td>
+<td>Runs when the wheel scrolls. <code>event.delta</code> is positive for scrolling down.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gameobjects-mouse-extras">GameObjects mouse extras</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>world.mouseX</code>, <code>world.mouseY</code></td>
+<td>The mouse position in the <strong>game world</strong>, which takes the camera's position and zoom into account</td>
+</tr>
+<tr>
+<td><code>world.mouse</code></td>
+<td>Both at once, as <code>{ x, y }</code></td>
+</tr>
+<tr>
+<td><code>obj.isMouseOver()</code></td>
+<td><code>true</code> if the mouse is over the object's shape</td>
+</tr>
+<tr>
+<td><code>draggable</code></td>
+<td>An object option: when <code>true</code>, the player can grab the object and throw it</td>
+</tr>
+<tr>
+<td><code>obj.isDragging</code></td>
+<td><code>true</code> while the object is being dragged</td>
+</tr>
+<tr>
+<td><code>world.dragging</code></td>
+<td>The object being dragged, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>world.objectsAt(x, y)</code></td>
+<td>Every object under a point. Use <code>world.mouseX</code>, <code>world.mouseY</code> for the mouse.</td>
+</tr>
+<tr>
+<td><code>world.camera.screenToWorld(x, y)</code></td>
+<td>Convert any screen point, like a touch, to a world point</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">function mousePressed() {
+  for (let enemy of enemies) {
+    if (enemy.isMouseOver()) enemy.destroy();     // click to zap
+  }
+}
+
+function draw() {
+  turret.lookAt(world.mouseX, world.mouseY);      // aim at the mouse, even with the camera moving
+}
+</code></pre>
+<h3 id="touch-screens">Touch screens</h3>
+<p>On a phone or tablet, a finger works like the mouse: touching sets <code>mouseX</code>, <code>mouseY</code> and <code>mouseIsPressed</code>, and calls <code>mousePressed()</code> and <code>mouseReleased()</code>. So everything in this section works with touch too: <code>world.mouseX</code>, <code>isMouseOver()</code>, and dragging <code>draggable</code> objects.</p>
+<p>GameObjects also sets up the canvas for touch. A finger on the canvas doesn't scroll or zoom the page, and a long press doesn't open the copy menu (a right-click with a real mouse still does). A canvas made smaller with CSS to fit a phone screen still reports positions in canvas pixels.</p>
+<p>There's no hovering on a touch screen: after the finger lifts, <code>mouseX</code> and <code>mouseY</code> stay where it was. Use <code>mouseIsPressed</code> to check whether a finger is down. Games that need the keyboard need on-screen buttons to play on a phone.</p>
+<hr />
+<h2 id="color-names">Color names</h2>
+<p>Any color p5 understands works for <code>color</code>, <code>stroke</code>, <code>labelColor</code> and <code>fill()</code>: a name, a hex code like <code>'#ff8800'</code>, or numbers like <code>[255, 136, 0]</code>. These are the <strong>148 color names</strong>. Put the name in quotes:</p>
+<pre><code class="language-js">let player = new GameObject(200, 100, 40, 60, { color: 'tomato', stroke: 'navy' });
+player.fill('seagreen');
+</code></pre>
+<p>Names are all lowercase with no spaces. Every name with <code>gray</code> in it can also be spelled <code>grey</code>, so <code>'darkgrey'</code> works too. On the website, click a color to copy its name.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reds</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'indianred'" title="Copy 'indianred'"><span class="chip" style="background:indianred"></span><span class="swatch-name">indianred</span></button><button class="swatch" type="button" data-copy="'lightcoral'" title="Copy 'lightcoral'"><span class="chip" style="background:lightcoral"></span><span class="swatch-name">lightcoral</span></button><button class="swatch" type="button" data-copy="'salmon'" title="Copy 'salmon'"><span class="chip" style="background:salmon"></span><span class="swatch-name">salmon</span></button><button class="swatch" type="button" data-copy="'darksalmon'" title="Copy 'darksalmon'"><span class="chip" style="background:darksalmon"></span><span class="swatch-name">darksalmon</span></button><button class="swatch" type="button" data-copy="'crimson'" title="Copy 'crimson'"><span class="chip" style="background:crimson"></span><span class="swatch-name">crimson</span></button><button class="swatch" type="button" data-copy="'red'" title="Copy 'red'"><span class="chip" style="background:red"></span><span class="swatch-name">red</span></button><button class="swatch" type="button" data-copy="'firebrick'" title="Copy 'firebrick'"><span class="chip" style="background:firebrick"></span><span class="swatch-name">firebrick</span></button><button class="swatch" type="button" data-copy="'darkred'" title="Copy 'darkred'"><span class="chip" style="background:darkred"></span><span class="swatch-name">darkred</span></button></div></td>
+</tr>
+<tr>
+<td>Pinks</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'pink'" title="Copy 'pink'"><span class="chip" style="background:pink"></span><span class="swatch-name">pink</span></button><button class="swatch" type="button" data-copy="'lightpink'" title="Copy 'lightpink'"><span class="chip" style="background:lightpink"></span><span class="swatch-name">lightpink</span></button><button class="swatch" type="button" data-copy="'hotpink'" title="Copy 'hotpink'"><span class="chip" style="background:hotpink"></span><span class="swatch-name">hotpink</span></button><button class="swatch" type="button" data-copy="'deeppink'" title="Copy 'deeppink'"><span class="chip" style="background:deeppink"></span><span class="swatch-name">deeppink</span></button><button class="swatch" type="button" data-copy="'mediumvioletred'" title="Copy 'mediumvioletred'"><span class="chip" style="background:mediumvioletred"></span><span class="swatch-name">mediumvioletred</span></button><button class="swatch" type="button" data-copy="'palevioletred'" title="Copy 'palevioletred'"><span class="chip" style="background:palevioletred"></span><span class="swatch-name">palevioletred</span></button></div></td>
+</tr>
+<tr>
+<td>Oranges</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'lightsalmon'" title="Copy 'lightsalmon'"><span class="chip" style="background:lightsalmon"></span><span class="swatch-name">lightsalmon</span></button><button class="swatch" type="button" data-copy="'coral'" title="Copy 'coral'"><span class="chip" style="background:coral"></span><span class="swatch-name">coral</span></button><button class="swatch" type="button" data-copy="'tomato'" title="Copy 'tomato'"><span class="chip" style="background:tomato"></span><span class="swatch-name">tomato</span></button><button class="swatch" type="button" data-copy="'orangered'" title="Copy 'orangered'"><span class="chip" style="background:orangered"></span><span class="swatch-name">orangered</span></button><button class="swatch" type="button" data-copy="'darkorange'" title="Copy 'darkorange'"><span class="chip" style="background:darkorange"></span><span class="swatch-name">darkorange</span></button><button class="swatch" type="button" data-copy="'orange'" title="Copy 'orange'"><span class="chip" style="background:orange"></span><span class="swatch-name">orange</span></button></div></td>
+</tr>
+<tr>
+<td>Yellows</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'gold'" title="Copy 'gold'"><span class="chip" style="background:gold"></span><span class="swatch-name">gold</span></button><button class="swatch" type="button" data-copy="'yellow'" title="Copy 'yellow'"><span class="chip" style="background:yellow"></span><span class="swatch-name">yellow</span></button><button class="swatch" type="button" data-copy="'lightyellow'" title="Copy 'lightyellow'"><span class="chip" style="background:lightyellow"></span><span class="swatch-name">lightyellow</span></button><button class="swatch" type="button" data-copy="'lemonchiffon'" title="Copy 'lemonchiffon'"><span class="chip" style="background:lemonchiffon"></span><span class="swatch-name">lemonchiffon</span></button><button class="swatch" type="button" data-copy="'lightgoldenrodyellow'" title="Copy 'lightgoldenrodyellow'"><span class="chip" style="background:lightgoldenrodyellow"></span><span class="swatch-name">lightgoldenrodyellow</span></button><button class="swatch" type="button" data-copy="'papayawhip'" title="Copy 'papayawhip'"><span class="chip" style="background:papayawhip"></span><span class="swatch-name">papayawhip</span></button><button class="swatch" type="button" data-copy="'moccasin'" title="Copy 'moccasin'"><span class="chip" style="background:moccasin"></span><span class="swatch-name">moccasin</span></button><button class="swatch" type="button" data-copy="'peachpuff'" title="Copy 'peachpuff'"><span class="chip" style="background:peachpuff"></span><span class="swatch-name">peachpuff</span></button><button class="swatch" type="button" data-copy="'palegoldenrod'" title="Copy 'palegoldenrod'"><span class="chip" style="background:palegoldenrod"></span><span class="swatch-name">palegoldenrod</span></button><button class="swatch" type="button" data-copy="'khaki'" title="Copy 'khaki'"><span class="chip" style="background:khaki"></span><span class="swatch-name">khaki</span></button><button class="swatch" type="button" data-copy="'darkkhaki'" title="Copy 'darkkhaki'"><span class="chip" style="background:darkkhaki"></span><span class="swatch-name">darkkhaki</span></button></div></td>
+</tr>
+<tr>
+<td>Greens</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'greenyellow'" title="Copy 'greenyellow'"><span class="chip" style="background:greenyellow"></span><span class="swatch-name">greenyellow</span></button><button class="swatch" type="button" data-copy="'chartreuse'" title="Copy 'chartreuse'"><span class="chip" style="background:chartreuse"></span><span class="swatch-name">chartreuse</span></button><button class="swatch" type="button" data-copy="'lawngreen'" title="Copy 'lawngreen'"><span class="chip" style="background:lawngreen"></span><span class="swatch-name">lawngreen</span></button><button class="swatch" type="button" data-copy="'lime'" title="Copy 'lime'"><span class="chip" style="background:lime"></span><span class="swatch-name">lime</span></button><button class="swatch" type="button" data-copy="'limegreen'" title="Copy 'limegreen'"><span class="chip" style="background:limegreen"></span><span class="swatch-name">limegreen</span></button><button class="swatch" type="button" data-copy="'palegreen'" title="Copy 'palegreen'"><span class="chip" style="background:palegreen"></span><span class="swatch-name">palegreen</span></button><button class="swatch" type="button" data-copy="'lightgreen'" title="Copy 'lightgreen'"><span class="chip" style="background:lightgreen"></span><span class="swatch-name">lightgreen</span></button><button class="swatch" type="button" data-copy="'mediumspringgreen'" title="Copy 'mediumspringgreen'"><span class="chip" style="background:mediumspringgreen"></span><span class="swatch-name">mediumspringgreen</span></button><button class="swatch" type="button" data-copy="'springgreen'" title="Copy 'springgreen'"><span class="chip" style="background:springgreen"></span><span class="swatch-name">springgreen</span></button><button class="swatch" type="button" data-copy="'mediumseagreen'" title="Copy 'mediumseagreen'"><span class="chip" style="background:mediumseagreen"></span><span class="swatch-name">mediumseagreen</span></button><button class="swatch" type="button" data-copy="'seagreen'" title="Copy 'seagreen'"><span class="chip" style="background:seagreen"></span><span class="swatch-name">seagreen</span></button><button class="swatch" type="button" data-copy="'forestgreen'" title="Copy 'forestgreen'"><span class="chip" style="background:forestgreen"></span><span class="swatch-name">forestgreen</span></button><button class="swatch" type="button" data-copy="'green'" title="Copy 'green'"><span class="chip" style="background:green"></span><span class="swatch-name">green</span></button><button class="swatch" type="button" data-copy="'darkgreen'" title="Copy 'darkgreen'"><span class="chip" style="background:darkgreen"></span><span class="swatch-name">darkgreen</span></button><button class="swatch" type="button" data-copy="'yellowgreen'" title="Copy 'yellowgreen'"><span class="chip" style="background:yellowgreen"></span><span class="swatch-name">yellowgreen</span></button><button class="swatch" type="button" data-copy="'olivedrab'" title="Copy 'olivedrab'"><span class="chip" style="background:olivedrab"></span><span class="swatch-name">olivedrab</span></button><button class="swatch" type="button" data-copy="'olive'" title="Copy 'olive'"><span class="chip" style="background:olive"></span><span class="swatch-name">olive</span></button><button class="swatch" type="button" data-copy="'darkolivegreen'" title="Copy 'darkolivegreen'"><span class="chip" style="background:darkolivegreen"></span><span class="swatch-name">darkolivegreen</span></button><button class="swatch" type="button" data-copy="'mediumaquamarine'" title="Copy 'mediumaquamarine'"><span class="chip" style="background:mediumaquamarine"></span><span class="swatch-name">mediumaquamarine</span></button><button class="swatch" type="button" data-copy="'darkseagreen'" title="Copy 'darkseagreen'"><span class="chip" style="background:darkseagreen"></span><span class="swatch-name">darkseagreen</span></button><button class="swatch" type="button" data-copy="'lightseagreen'" title="Copy 'lightseagreen'"><span class="chip" style="background:lightseagreen"></span><span class="swatch-name">lightseagreen</span></button><button class="swatch" type="button" data-copy="'darkcyan'" title="Copy 'darkcyan'"><span class="chip" style="background:darkcyan"></span><span class="swatch-name">darkcyan</span></button><button class="swatch" type="button" data-copy="'teal'" title="Copy 'teal'"><span class="chip" style="background:teal"></span><span class="swatch-name">teal</span></button></div></td>
+</tr>
+<tr>
+<td>Blues and cyans</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'aqua'" title="Copy 'aqua'"><span class="chip" style="background:aqua"></span><span class="swatch-name">aqua</span></button><button class="swatch" type="button" data-copy="'cyan'" title="Copy 'cyan'"><span class="chip" style="background:cyan"></span><span class="swatch-name">cyan</span></button><button class="swatch" type="button" data-copy="'lightcyan'" title="Copy 'lightcyan'"><span class="chip" style="background:lightcyan"></span><span class="swatch-name">lightcyan</span></button><button class="swatch" type="button" data-copy="'paleturquoise'" title="Copy 'paleturquoise'"><span class="chip" style="background:paleturquoise"></span><span class="swatch-name">paleturquoise</span></button><button class="swatch" type="button" data-copy="'aquamarine'" title="Copy 'aquamarine'"><span class="chip" style="background:aquamarine"></span><span class="swatch-name">aquamarine</span></button><button class="swatch" type="button" data-copy="'turquoise'" title="Copy 'turquoise'"><span class="chip" style="background:turquoise"></span><span class="swatch-name">turquoise</span></button><button class="swatch" type="button" data-copy="'mediumturquoise'" title="Copy 'mediumturquoise'"><span class="chip" style="background:mediumturquoise"></span><span class="swatch-name">mediumturquoise</span></button><button class="swatch" type="button" data-copy="'darkturquoise'" title="Copy 'darkturquoise'"><span class="chip" style="background:darkturquoise"></span><span class="swatch-name">darkturquoise</span></button><button class="swatch" type="button" data-copy="'cadetblue'" title="Copy 'cadetblue'"><span class="chip" style="background:cadetblue"></span><span class="swatch-name">cadetblue</span></button><button class="swatch" type="button" data-copy="'steelblue'" title="Copy 'steelblue'"><span class="chip" style="background:steelblue"></span><span class="swatch-name">steelblue</span></button><button class="swatch" type="button" data-copy="'lightsteelblue'" title="Copy 'lightsteelblue'"><span class="chip" style="background:lightsteelblue"></span><span class="swatch-name">lightsteelblue</span></button><button class="swatch" type="button" data-copy="'powderblue'" title="Copy 'powderblue'"><span class="chip" style="background:powderblue"></span><span class="swatch-name">powderblue</span></button><button class="swatch" type="button" data-copy="'lightblue'" title="Copy 'lightblue'"><span class="chip" style="background:lightblue"></span><span class="swatch-name">lightblue</span></button><button class="swatch" type="button" data-copy="'skyblue'" title="Copy 'skyblue'"><span class="chip" style="background:skyblue"></span><span class="swatch-name">skyblue</span></button><button class="swatch" type="button" data-copy="'lightskyblue'" title="Copy 'lightskyblue'"><span class="chip" style="background:lightskyblue"></span><span class="swatch-name">lightskyblue</span></button><button class="swatch" type="button" data-copy="'deepskyblue'" title="Copy 'deepskyblue'"><span class="chip" style="background:deepskyblue"></span><span class="swatch-name">deepskyblue</span></button><button class="swatch" type="button" data-copy="'dodgerblue'" title="Copy 'dodgerblue'"><span class="chip" style="background:dodgerblue"></span><span class="swatch-name">dodgerblue</span></button><button class="swatch" type="button" data-copy="'cornflowerblue'" title="Copy 'cornflowerblue'"><span class="chip" style="background:cornflowerblue"></span><span class="swatch-name">cornflowerblue</span></button><button class="swatch" type="button" data-copy="'royalblue'" title="Copy 'royalblue'"><span class="chip" style="background:royalblue"></span><span class="swatch-name">royalblue</span></button><button class="swatch" type="button" data-copy="'blue'" title="Copy 'blue'"><span class="chip" style="background:blue"></span><span class="swatch-name">blue</span></button><button class="swatch" type="button" data-copy="'mediumblue'" title="Copy 'mediumblue'"><span class="chip" style="background:mediumblue"></span><span class="swatch-name">mediumblue</span></button><button class="swatch" type="button" data-copy="'darkblue'" title="Copy 'darkblue'"><span class="chip" style="background:darkblue"></span><span class="swatch-name">darkblue</span></button><button class="swatch" type="button" data-copy="'navy'" title="Copy 'navy'"><span class="chip" style="background:navy"></span><span class="swatch-name">navy</span></button><button class="swatch" type="button" data-copy="'midnightblue'" title="Copy 'midnightblue'"><span class="chip" style="background:midnightblue"></span><span class="swatch-name">midnightblue</span></button></div></td>
+</tr>
+<tr>
+<td>Purples</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'lavender'" title="Copy 'lavender'"><span class="chip" style="background:lavender"></span><span class="swatch-name">lavender</span></button><button class="swatch" type="button" data-copy="'thistle'" title="Copy 'thistle'"><span class="chip" style="background:thistle"></span><span class="swatch-name">thistle</span></button><button class="swatch" type="button" data-copy="'plum'" title="Copy 'plum'"><span class="chip" style="background:plum"></span><span class="swatch-name">plum</span></button><button class="swatch" type="button" data-copy="'violet'" title="Copy 'violet'"><span class="chip" style="background:violet"></span><span class="swatch-name">violet</span></button><button class="swatch" type="button" data-copy="'orchid'" title="Copy 'orchid'"><span class="chip" style="background:orchid"></span><span class="swatch-name">orchid</span></button><button class="swatch" type="button" data-copy="'fuchsia'" title="Copy 'fuchsia'"><span class="chip" style="background:fuchsia"></span><span class="swatch-name">fuchsia</span></button><button class="swatch" type="button" data-copy="'magenta'" title="Copy 'magenta'"><span class="chip" style="background:magenta"></span><span class="swatch-name">magenta</span></button><button class="swatch" type="button" data-copy="'mediumorchid'" title="Copy 'mediumorchid'"><span class="chip" style="background:mediumorchid"></span><span class="swatch-name">mediumorchid</span></button><button class="swatch" type="button" data-copy="'mediumpurple'" title="Copy 'mediumpurple'"><span class="chip" style="background:mediumpurple"></span><span class="swatch-name">mediumpurple</span></button><button class="swatch" type="button" data-copy="'rebeccapurple'" title="Copy 'rebeccapurple'"><span class="chip" style="background:rebeccapurple"></span><span class="swatch-name">rebeccapurple</span></button><button class="swatch" type="button" data-copy="'blueviolet'" title="Copy 'blueviolet'"><span class="chip" style="background:blueviolet"></span><span class="swatch-name">blueviolet</span></button><button class="swatch" type="button" data-copy="'darkviolet'" title="Copy 'darkviolet'"><span class="chip" style="background:darkviolet"></span><span class="swatch-name">darkviolet</span></button><button class="swatch" type="button" data-copy="'darkorchid'" title="Copy 'darkorchid'"><span class="chip" style="background:darkorchid"></span><span class="swatch-name">darkorchid</span></button><button class="swatch" type="button" data-copy="'darkmagenta'" title="Copy 'darkmagenta'"><span class="chip" style="background:darkmagenta"></span><span class="swatch-name">darkmagenta</span></button><button class="swatch" type="button" data-copy="'purple'" title="Copy 'purple'"><span class="chip" style="background:purple"></span><span class="swatch-name">purple</span></button><button class="swatch" type="button" data-copy="'indigo'" title="Copy 'indigo'"><span class="chip" style="background:indigo"></span><span class="swatch-name">indigo</span></button><button class="swatch" type="button" data-copy="'slateblue'" title="Copy 'slateblue'"><span class="chip" style="background:slateblue"></span><span class="swatch-name">slateblue</span></button><button class="swatch" type="button" data-copy="'darkslateblue'" title="Copy 'darkslateblue'"><span class="chip" style="background:darkslateblue"></span><span class="swatch-name">darkslateblue</span></button><button class="swatch" type="button" data-copy="'mediumslateblue'" title="Copy 'mediumslateblue'"><span class="chip" style="background:mediumslateblue"></span><span class="swatch-name">mediumslateblue</span></button></div></td>
+</tr>
+<tr>
+<td>Browns</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'cornsilk'" title="Copy 'cornsilk'"><span class="chip" style="background:cornsilk"></span><span class="swatch-name">cornsilk</span></button><button class="swatch" type="button" data-copy="'blanchedalmond'" title="Copy 'blanchedalmond'"><span class="chip" style="background:blanchedalmond"></span><span class="swatch-name">blanchedalmond</span></button><button class="swatch" type="button" data-copy="'bisque'" title="Copy 'bisque'"><span class="chip" style="background:bisque"></span><span class="swatch-name">bisque</span></button><button class="swatch" type="button" data-copy="'navajowhite'" title="Copy 'navajowhite'"><span class="chip" style="background:navajowhite"></span><span class="swatch-name">navajowhite</span></button><button class="swatch" type="button" data-copy="'wheat'" title="Copy 'wheat'"><span class="chip" style="background:wheat"></span><span class="swatch-name">wheat</span></button><button class="swatch" type="button" data-copy="'burlywood'" title="Copy 'burlywood'"><span class="chip" style="background:burlywood"></span><span class="swatch-name">burlywood</span></button><button class="swatch" type="button" data-copy="'tan'" title="Copy 'tan'"><span class="chip" style="background:tan"></span><span class="swatch-name">tan</span></button><button class="swatch" type="button" data-copy="'rosybrown'" title="Copy 'rosybrown'"><span class="chip" style="background:rosybrown"></span><span class="swatch-name">rosybrown</span></button><button class="swatch" type="button" data-copy="'sandybrown'" title="Copy 'sandybrown'"><span class="chip" style="background:sandybrown"></span><span class="swatch-name">sandybrown</span></button><button class="swatch" type="button" data-copy="'goldenrod'" title="Copy 'goldenrod'"><span class="chip" style="background:goldenrod"></span><span class="swatch-name">goldenrod</span></button><button class="swatch" type="button" data-copy="'darkgoldenrod'" title="Copy 'darkgoldenrod'"><span class="chip" style="background:darkgoldenrod"></span><span class="swatch-name">darkgoldenrod</span></button><button class="swatch" type="button" data-copy="'peru'" title="Copy 'peru'"><span class="chip" style="background:peru"></span><span class="swatch-name">peru</span></button><button class="swatch" type="button" data-copy="'chocolate'" title="Copy 'chocolate'"><span class="chip" style="background:chocolate"></span><span class="swatch-name">chocolate</span></button><button class="swatch" type="button" data-copy="'saddlebrown'" title="Copy 'saddlebrown'"><span class="chip" style="background:saddlebrown"></span><span class="swatch-name">saddlebrown</span></button><button class="swatch" type="button" data-copy="'sienna'" title="Copy 'sienna'"><span class="chip" style="background:sienna"></span><span class="swatch-name">sienna</span></button><button class="swatch" type="button" data-copy="'brown'" title="Copy 'brown'"><span class="chip" style="background:brown"></span><span class="swatch-name">brown</span></button><button class="swatch" type="button" data-copy="'maroon'" title="Copy 'maroon'"><span class="chip" style="background:maroon"></span><span class="swatch-name">maroon</span></button></div></td>
+</tr>
+<tr>
+<td>Whites</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'white'" title="Copy 'white'"><span class="chip" style="background:white"></span><span class="swatch-name">white</span></button><button class="swatch" type="button" data-copy="'snow'" title="Copy 'snow'"><span class="chip" style="background:snow"></span><span class="swatch-name">snow</span></button><button class="swatch" type="button" data-copy="'honeydew'" title="Copy 'honeydew'"><span class="chip" style="background:honeydew"></span><span class="swatch-name">honeydew</span></button><button class="swatch" type="button" data-copy="'mintcream'" title="Copy 'mintcream'"><span class="chip" style="background:mintcream"></span><span class="swatch-name">mintcream</span></button><button class="swatch" type="button" data-copy="'azure'" title="Copy 'azure'"><span class="chip" style="background:azure"></span><span class="swatch-name">azure</span></button><button class="swatch" type="button" data-copy="'aliceblue'" title="Copy 'aliceblue'"><span class="chip" style="background:aliceblue"></span><span class="swatch-name">aliceblue</span></button><button class="swatch" type="button" data-copy="'ghostwhite'" title="Copy 'ghostwhite'"><span class="chip" style="background:ghostwhite"></span><span class="swatch-name">ghostwhite</span></button><button class="swatch" type="button" data-copy="'whitesmoke'" title="Copy 'whitesmoke'"><span class="chip" style="background:whitesmoke"></span><span class="swatch-name">whitesmoke</span></button><button class="swatch" type="button" data-copy="'seashell'" title="Copy 'seashell'"><span class="chip" style="background:seashell"></span><span class="swatch-name">seashell</span></button><button class="swatch" type="button" data-copy="'beige'" title="Copy 'beige'"><span class="chip" style="background:beige"></span><span class="swatch-name">beige</span></button><button class="swatch" type="button" data-copy="'oldlace'" title="Copy 'oldlace'"><span class="chip" style="background:oldlace"></span><span class="swatch-name">oldlace</span></button><button class="swatch" type="button" data-copy="'floralwhite'" title="Copy 'floralwhite'"><span class="chip" style="background:floralwhite"></span><span class="swatch-name">floralwhite</span></button><button class="swatch" type="button" data-copy="'ivory'" title="Copy 'ivory'"><span class="chip" style="background:ivory"></span><span class="swatch-name">ivory</span></button><button class="swatch" type="button" data-copy="'antiquewhite'" title="Copy 'antiquewhite'"><span class="chip" style="background:antiquewhite"></span><span class="swatch-name">antiquewhite</span></button><button class="swatch" type="button" data-copy="'linen'" title="Copy 'linen'"><span class="chip" style="background:linen"></span><span class="swatch-name">linen</span></button><button class="swatch" type="button" data-copy="'lavenderblush'" title="Copy 'lavenderblush'"><span class="chip" style="background:lavenderblush"></span><span class="swatch-name">lavenderblush</span></button><button class="swatch" type="button" data-copy="'mistyrose'" title="Copy 'mistyrose'"><span class="chip" style="background:mistyrose"></span><span class="swatch-name">mistyrose</span></button></div></td>
+</tr>
+<tr>
+<td>Greys and black</td>
+<td><div class="swatches"><button class="swatch" type="button" data-copy="'gainsboro'" title="Copy 'gainsboro'"><span class="chip" style="background:gainsboro"></span><span class="swatch-name">gainsboro</span></button><button class="swatch" type="button" data-copy="'lightgray'" title="Copy 'lightgray'"><span class="chip" style="background:lightgray"></span><span class="swatch-name">lightgray</span></button><button class="swatch" type="button" data-copy="'silver'" title="Copy 'silver'"><span class="chip" style="background:silver"></span><span class="swatch-name">silver</span></button><button class="swatch" type="button" data-copy="'darkgray'" title="Copy 'darkgray'"><span class="chip" style="background:darkgray"></span><span class="swatch-name">darkgray</span></button><button class="swatch" type="button" data-copy="'gray'" title="Copy 'gray'"><span class="chip" style="background:gray"></span><span class="swatch-name">gray</span></button><button class="swatch" type="button" data-copy="'dimgray'" title="Copy 'dimgray'"><span class="chip" style="background:dimgray"></span><span class="swatch-name">dimgray</span></button><button class="swatch" type="button" data-copy="'lightslategray'" title="Copy 'lightslategray'"><span class="chip" style="background:lightslategray"></span><span class="swatch-name">lightslategray</span></button><button class="swatch" type="button" data-copy="'slategray'" title="Copy 'slategray'"><span class="chip" style="background:slategray"></span><span class="swatch-name">slategray</span></button><button class="swatch" type="button" data-copy="'darkslategray'" title="Copy 'darkslategray'"><span class="chip" style="background:darkslategray"></span><span class="swatch-name">darkslategray</span></button><button class="swatch" type="button" data-copy="'black'" title="Copy 'black'"><span class="chip" style="background:black"></span><span class="swatch-name">black</span></button></div></td>
+</tr>
+</tbody>
+</table>
+    <nav class="pager">
+      <span></span>
+      <span></span>
+    </nav>
+    <footer id="site-footer" class="site-footer">
+      <span class="footer-credit">© <span class="footer-year">2026</span> <a href="https://davidstein.us" target="_blank" rel="noopener">David Stein</a> · MIT License · Physics by <a href="https://brm.io/matter-js/" target="_blank" rel="noopener">Matter.js</a></span>
+      <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
+    </footer>
+  </main>
+  <script src="js/docs.js?v=ccb911df"></script>
+</body>
+</html>

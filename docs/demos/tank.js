@@ -17,6 +17,7 @@ class Tank extends GameObject {
 
 function setup() {
   createCanvas(640, 320);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0;
   world.addWalls();
   tank = new Tank(320, 160);

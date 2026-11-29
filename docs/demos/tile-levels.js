@@ -47,6 +47,7 @@ let startX, startY;
 
 function setup() {
   createCanvas(640, 352);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 1.4;
 
   // groups are made once and keep their settings and rules

@@ -70,6 +70,7 @@ let snackColors = ['#ffb3c6', '#ffd6a5', '#caffbf', '#bdb2ff', '#fdffb6'];
 
 function setup() {
   createCanvas(800, 480);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
 
   // groups are made once; their settings and rules last through world.clear()
   ground = new GameGroup({ isStatic: true, color: '#c9b79c', stroke: '#b09d80' });

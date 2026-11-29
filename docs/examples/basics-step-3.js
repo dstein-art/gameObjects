@@ -4,6 +4,7 @@ let ground;
 
 function setup() {
   createCanvas(800, 500);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
 
   ground = new GameObject(width / 2, height - 20, width, 40, {
     isStatic: true,

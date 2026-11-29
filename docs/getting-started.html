@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-getting-started">
   <header class="topbar">
@@ -76,11 +76,11 @@
 &lt;!-- 2. the physics engine --&gt;
 &lt;script src=&quot;https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js&quot;&gt;&lt;/script&gt;
 &lt;!-- 3. GameObjects --&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js&quot;&gt;&lt;/script&gt;
 </code></pre>
 <p>Your <code>sketch.js</code> is loaded after these, in the <code>&lt;body&gt;</code>, as usual. This works the same in the p5.js Web Editor and on your own computer.</p>
 <blockquote>
-<p><strong>Watch out:</strong> the order matters. p5.js first, then Matter.js, then GameObjects. If you see <em>"GameObjects.js needs Matter.js"</em> in the console, the Matter.js line is missing or comes too late.</p>
+<p><strong>Watch out:</strong> the order matters. p5.js first, then Matter.js, then GameObjects. If you see <em>"GameObjects: Matter.js isn't loaded"</em> in the console, the Matter.js line is missing or comes too late.</p>
 </blockquote>
 <p>On your own computer, open the sketch folder with a local web server, for example the <strong>Live Server</strong> extension in VS Code. Opening <code>index.html</code> by double-clicking it won't load images or sounds.</p>
 <h2 id="your-first-sketch">Your first sketch</h2>
@@ -138,7 +138,7 @@ function draw() {
 </tr>
 <tr>
 <td>Rotation</td>
-<td>degrees (0 = pointing right, increasing clockwise)</td>
+<td>p5's <code>angleMode()</code>: radians, or degrees after <code>angleMode(DEGREES)</code> (0 = pointing right, increasing clockwise)</td>
 </tr>
 <tr>
 <td>Time (like <code>lifespan</code>)</td>
@@ -146,7 +146,16 @@ function draw() {
 </tr>
 </tbody>
 </table>
-<p>Rotation is always in degrees, even if you used <code>angleMode(RADIANS)</code>.</p>
+<p>Angles work like p5's own <code>rotate()</code>: they follow <code>angleMode()</code>. p5 starts in <strong>radians</strong>, so if you'd rather think in degrees (90 is a quarter turn), add one line to <code>setup()</code>:</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 320);
+  angleMode(DEGREES);   // rotation: 45 now means 45 degrees
+}
+</code></pre>
+<p>The examples on this site that turn things use degrees, so they all start with <code>angleMode(DEGREES)</code>.</p>
+<blockquote>
+<p><strong>Using GameObjects v0.1?</strong> In v0.1, rotation was always degrees. Its guide is still here: <a href="v0.1/getting-started.html">v0.1 docs</a>.</p>
+</blockquote>
 <h2 id="seeing-the-physics-shapes">Seeing the physics shapes</h2>
 <p>Turn on <strong>debug view</strong> to see the shape the physics engine is using for each object:</p>
 <pre><code class="language-js">world.debug = true;
@@ -177,6 +186,6 @@ function draw() {
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

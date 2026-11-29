@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-groups">
   <header class="topbar">
@@ -100,9 +100,33 @@ enemies.add(a, b, c);     // several at once
 }
 </code></pre>
 <blockquote>
-<p><strong>Watch out:</strong> a group <strong>isn't really an array</strong>. <code>enemies[i]</code> and <code>enemies.get(i)</code> read a member, but <code>enemies[i] = myObject</code> does <strong>not</strong> put an object in the group: it does nothing, and GameObjects prints a warning. Use <code>enemies.add(myObject)</code> or <code>enemies.create(...)</code>. Array methods a group doesn't have, like <code>push()</code> and <code>sort()</code>, don't work either. When you need a real array, use <code>enemies.toArray()</code>.</p>
+<p><strong>Watch out:</strong> a group <strong>isn't really an array</strong>. It works like one where it can (<code>enemies[i]</code>, <code>enemies.length</code>, <code>for...of</code>), but array methods a group doesn't have, like <code>push()</code> and <code>sort()</code>, don't work. When you need a real array, use <code>enemies.toArray()</code>.</p>
 </blockquote>
 <div class="demo" data-sketch="swarm" data-width="640" data-height="340"></div>
+<h2 id="putting-an-object-in-a-slot">Putting an object in a slot</h2>
+<p><code>enemies[i] = myObject</code> puts <code>myObject</code> at position <code>i</code>. It only changes the slot: the object that was there <strong>leaves the group, but stays in the game</strong>. It's still drawn, and still bumps into things.</p>
+<p>That's because <strong>groups don't own objects</strong>. An object can be in several groups at once, and taking it out of one doesn't remove it from the game. Only <code>destroy()</code> does that. So to <em>replace</em> an enemy, destroy the old one first:</p>
+<pre><code class="language-js">enemies[0].destroy();                       // gone from the game
+enemies[0] = new GameObject(100, 50, 30);   // the new one takes its place
+</code></pre>
+<p>Moving objects around inside a group is safe: an object that's already in the group swaps places with the one in the slot, so nothing gets lost. That means swapping and sorting work:</p>
+<pre><code class="language-js">[cards[0], cards[1]] = [cards[1], cards[0]];   // swap the first two
+
+// put the cards in order, left to right
+let sorted = cards.toArray().sort((a, b) =&gt; a.x - b.x);
+for (let i = 0; i &lt; sorted.length; i++) cards[i] = sorted[i];
+</code></pre>
+<p><code>enemies[enemies.length] = myObject</code> adds to the end, just like <code>enemies.add(myObject)</code>. Skipping past the end (<code>enemies[50] = ...</code> in a group of 3) does nothing, and prints a warning.</p>
+<h2 id="finding-a-member-by-name">Finding a member by name</h2>
+<p>Give an object a <code>name</code>, and every group it's in can find it by that name:</p>
+<pre><code class="language-js">let level = new GameGroup();
+level.create(100, 300, 40, { name: 'player' });
+level.create(500, 300, 40, { name: 'door', isStatic: true });
+
+level.player.velocityX = 3;
+if (level.player.isTouching(level.door)) gameManager.endLevel();
+</code></pre>
+<p>Use names that work in code: letters and numbers, starting with a letter, like <code>player</code> or <code>coin2</code>. Names the group already uses for itself, like <code>length</code>, <code>add</code> or <code>visible</code>, can't be used: GameObjects prints a warning and suggests another one. If two members have the same name, the first one keeps it.</p>
 <h2 id="counting-and-picking">Counting and picking</h2>
 <table>
 <thead>
@@ -119,6 +143,10 @@ enemies.add(a, b, c);     // several at once
 <tr>
 <td><code>group[i]</code>, <code>group.get(i)</code></td>
 <td>The object at position <code>i</code></td>
+</tr>
+<tr>
+<td><code>group.player</code></td>
+<td>The member named <code>player</code></td>
 </tr>
 <tr>
 <td><code>group.first</code>, <code>group.last</code></td>
@@ -156,8 +184,10 @@ let lowHealth = enemies.filter((e) =&gt; e.data.health &lt; 2);
 <div class="demo" data-sketch="closest" data-width="640" data-height="320"></div>
 <h2 id="changing-everything-at-once">Changing everything at once</h2>
 <p><strong><code>group.set()</code></strong> changes properties on every object in the group:</p>
-<pre><code class="language-js">enemies.set({ color: 'blue', bounce: 1 });
+<pre><code class="language-js">enemies.set({ color: 'blue', bounce: 1 });   // every enemy is blue and bouncy
 </code></pre>
+<p><code>set()</code> always changes <strong>every</strong> member. To change just one, use its name or position: <code>enemies.boss.color = 'red'</code>, or <code>enemies[0].color = 'red'</code>.</p>
+<p><strong>Showing, hiding and turning off.</strong> <code>enemies.hide()</code> and <code>enemies.show()</code> hide and show them all, and <code>enemies.visible</code> is <code>true</code> when they're all showing. <code>enemies.disabled = true</code> freezes them all and takes them out of the game until you set it back to <code>false</code> (see <a href="game-objects.html#turning-an-object-off">turning an object off</a>).</p>
 <h2 id="removing-objects">Removing objects</h2>
 <ul>
 <li><strong><code>group.remove(obj)</code></strong> takes an object <strong>out of the group</strong>, but it stays in the game.</li>
@@ -210,6 +240,14 @@ bullets.onCollide(enemies, (bullet, enemy) =&gt; {
 <td>Add or take out (without destroying)</td>
 </tr>
 <tr>
+<td><code>group[i] = obj</code></td>
+<td>Put an object in a slot (the old one leaves the group, but not the game)</td>
+</tr>
+<tr>
+<td><code>group.player</code></td>
+<td>The member named <code>player</code></td>
+</tr>
+<tr>
 <td><code>destroyAll()</code></td>
 <td>Destroy every object in the group</td>
 </tr>
@@ -230,7 +268,11 @@ bullets.onCollide(enemies, (bullet, enemy) =&gt; {
 <td>Change properties on all of them</td>
 </tr>
 <tr>
-<td><code>onCollide</code>, <code>onCollideEnd</code>, <code>whileTouching</code>, <code>isTouching</code>, <code>ignore</code></td>
+<td><code>visible</code>, <code>show()</code>, <code>hide()</code>, <code>disabled</code></td>
+<td>Show, hide or turn off all of them</td>
+</tr>
+<tr>
+<td><code>on</code>, <code>off</code>, <code>once</code>, <code>onCollide</code>, <code>onCollideEnd</code>, <code>whileTouching</code>, <code>isTouching</code>, <code>ignore</code></td>
 <td>Collisions for the whole group</td>
 </tr>
 <tr>
@@ -248,6 +290,6 @@ bullets.onCollide(enemies, (bullet, enemy) =&gt; {
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

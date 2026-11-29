@@ -143,6 +143,24 @@ enemy.data.health--;
 if (enemy.data.health <= 0) enemy.destroy();
 ```
 
+Groups can find an object by its name: if `enemy` is in a group called `enemies`, then `enemies.slime` is it (see [finding a member by name](groups.html#finding-a-member-by-name)).
+
+## Hiding and turning off
+
+- **`obj.hide()`** and **`obj.show()`** (or `obj.visible = false` and `true`) hide and show an object. A hidden object still moves and still bumps into things.
+- **`obj.disabled = true`** turns an object off.
+
+### Turning an object off
+
+A **disabled** object is frozen where it is, and it's out of the game: nothing bumps into it and it bumps into nothing. Its `update()` doesn't run, it can't be dragged, and its collision code doesn't run. It's still drawn, looking just the same, because how it looks is up to you:
+
+```js
+door.disabled = true;    // the player can walk through the door now
+door.opacity = 100;      // make it look see-through, if you like
+
+door.disabled = false;   // back exactly as it was, still moving the way it was moving
+```
+
 ## Removing objects
 
 - **`obj.destroy()`** removes the object from the world and from every group.
@@ -206,12 +224,13 @@ GameObjects comes with one ready-made character class: **Mochi**, a soft little 
 |---|---|
 | `x`, `y` | Centre position |
 | `width`, `height`, `setSize(w, h)` | Size |
-| `rotation` | Angle in degrees |
+| `rotation` | Angle, in p5's `angleMode()` (radians, or degrees after `angleMode(DEGREES)`) |
 | `shape` | `'box'`, `'circle'`, `'triangle'`, `'polygon'` or `'custom'` (read only) |
 | `color`, `fill(...)`, `stroke`, `strokeWeight`, `opacity` | Colors |
 | `image`, `imageOffsetX`, `imageOffsetY` | Picture |
 | `label`, `labelColor`, `labelSize` | Text on the object |
-| `visible`, `depth`, `flipX`, `flipY` | Drawing |
+| `visible`, `show()`, `hide()`, `depth`, `flipX`, `flipY` | Drawing |
+| `disabled` | Turn the object off and on |
 | `name`, `data` | Your own information |
 | `lifespan`, `destroy()`, `destroyed`, `isOffscreen()` | Removing |
 | `update()`, `drawShape(p)` | Override these in your own class |

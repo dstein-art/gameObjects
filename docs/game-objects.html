@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-game-objects">
   <header class="topbar">
@@ -231,6 +231,19 @@ enemy.data.points = 50;
 enemy.data.health--;
 if (enemy.data.health &lt;= 0) enemy.destroy();
 </code></pre>
+<p>Groups can find an object by its name: if <code>enemy</code> is in a group called <code>enemies</code>, then <code>enemies.slime</code> is it (see <a href="groups.html#finding-a-member-by-name">finding a member by name</a>).</p>
+<h2 id="hiding-and-turning-off">Hiding and turning off</h2>
+<ul>
+<li><strong><code>obj.hide()</code></strong> and <strong><code>obj.show()</code></strong> (or <code>obj.visible = false</code> and <code>true</code>) hide and show an object. A hidden object still moves and still bumps into things.</li>
+<li><strong><code>obj.disabled = true</code></strong> turns an object off.</li>
+</ul>
+<h3 id="turning-an-object-off">Turning an object off</h3>
+<p>A <strong>disabled</strong> object is frozen where it is, and it's out of the game: nothing bumps into it and it bumps into nothing. Its <code>update()</code> doesn't run, it can't be dragged, and its collision code doesn't run. It's still drawn, looking just the same, because how it looks is up to you:</p>
+<pre><code class="language-js">door.disabled = true;    // the player can walk through the door now
+door.opacity = 100;      // make it look see-through, if you like
+
+door.disabled = false;   // back exactly as it was, still moving the way it was moving
+</code></pre>
 <h2 id="removing-objects">Removing objects</h2>
 <ul>
 <li><strong><code>obj.destroy()</code></strong> removes the object from the world and from every group.</li>
@@ -299,7 +312,7 @@ if (rock.isOffscreen(100)) rock.destroy();
 </tr>
 <tr>
 <td><code>rotation</code></td>
-<td>Angle in degrees</td>
+<td>Angle, in p5's <code>angleMode()</code> (radians, or degrees after <code>angleMode(DEGREES)</code>)</td>
 </tr>
 <tr>
 <td><code>shape</code></td>
@@ -318,8 +331,12 @@ if (rock.isOffscreen(100)) rock.destroy();
 <td>Text on the object</td>
 </tr>
 <tr>
-<td><code>visible</code>, <code>depth</code>, <code>flipX</code>, <code>flipY</code></td>
+<td><code>visible</code>, <code>show()</code>, <code>hide()</code>, <code>depth</code>, <code>flipX</code>, <code>flipY</code></td>
 <td>Drawing</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td>Turn the object off and on</td>
 </tr>
 <tr>
 <td><code>name</code>, <code>data</code></td>
@@ -344,6 +361,6 @@ if (rock.isOffscreen(100)) rock.destroy();
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

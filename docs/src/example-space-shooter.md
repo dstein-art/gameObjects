@@ -98,7 +98,7 @@ Rocks are a group of **polygons**. A `spawnRock()` function makes one rock with 
 function spawnRock(x, y, size) {
   let r = rocks.create(x, y, size, size, { sides: floor(random(5, 9)), rotation: random(360) });
   r.setVelocity(random(-2, 2), random(-2, 2));
-  r.rotationSpeed = random(-2, 2);
+  r.rotationSpeed = random(-2, 2);   // degrees per frame: setup() calls angleMode(DEGREES)
 }
 ```
 

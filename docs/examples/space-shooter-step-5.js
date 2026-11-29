@@ -7,6 +7,7 @@ let score = 0;
 
 function setup() {
   createCanvas(800, 600);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0; // space: no gravity
 
   ship = new GameObject(width / 2, height / 2, 30, {

@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=ccb911df" />
+  <link rel="stylesheet" href="css/docs.css?v=2efd2579" />
 </head>
 <body class="page-api">
   <header class="topbar">
@@ -43,17 +43,22 @@
       <li><a href="#units-and-conventions">Units and conventions</a></li>
       <li><a href="#the-frame-loop">The frame loop</a></li>
       <li><a href="#drawontop">drawOnTop()</a></li>
-      <li><a href="#gameobject">GameObject</a><ul class="sub"><li><a href="#creating-a-game-object">Creating a game object</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#object-options">Object options</a></li><li><a href="#position-and-size">Position and size</a></li><li><a href="#movement">Movement</a></li><li><a href="#physical-properties">Physical properties</a></li><li><a href="#appearance">Appearance</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#animation">Animation</a></li><li><a href="#groups-and-removal">Groups and removal</a></li><li><a href="#extending-gameobject">Extending GameObject</a></li></ul></li>
-      <li><a href="#gamegroup">GameGroup</a><ul class="sub"><li><a href="#creating-a-group">Creating a group</a></li><li><a href="#group-members">Group members</a></li><li><a href="#looping-and-searching">Looping and searching</a></li><li><a href="#changing-and-removing">Changing and removing</a></li><li><a href="#group-collisions">Group collisions</a></li></ul></li>
+      <li><a href="#gameobject">GameObject</a><ul class="sub"><li><a href="#creating-a-game-object">Creating a game object</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#object-options">Object options</a></li><li><a href="#position-and-size">Position and size</a></li><li><a href="#movement">Movement</a></li><li><a href="#physical-properties">Physical properties</a></li><li><a href="#appearance">Appearance</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#animation">Animation</a></li><li><a href="#groups-and-removal">Groups and removal</a></li><li><a href="#turning-an-object-off">Turning an object off</a></li><li><a href="#extending-gameobject">Extending GameObject</a></li></ul></li>
+      <li><a href="#gamegroup">GameGroup</a><ul class="sub"><li><a href="#creating-a-group">Creating a group</a></li><li><a href="#group-members">Group members</a></li><li><a href="#looping-and-searching">Looping and searching</a></li><li><a href="#writing-to-a-group-by-index">Writing to a group by index</a></li><li><a href="#members-by-name">Members by name</a></li><li><a href="#changing-and-removing">Changing and removing</a></li><li><a href="#group-collisions">Group collisions</a></li></ul></li>
       <li><a href="#gameworld">GameWorld</a><ul class="sub"><li><a href="#world-options">World options</a></li><li><a href="#world-properties">World properties</a></li><li><a href="#world-methods">World methods</a></li><li><a href="#more-than-one-world">More than one world</a></li><li><a href="#walls">Walls</a></li><li><a href="#joints">Joints</a></li></ul></li>
       <li><a href="#gamemanager">GameManager</a><ul class="sub"><li><a href="#game-manager-properties">Game manager properties</a></li><li><a href="#game-manager-methods">Game manager methods</a></li><li><a href="#game-manager-callbacks">Game manager callbacks</a></li></ul></li>
       <li><a href="#gamecamera">GameCamera</a></li>
       <li><a href="#gamelink">GameLink</a></li>
       <li><a href="#mochi">Mochi</a><ul class="sub"><li><a href="#creating-mochi">Creating Mochi</a></li><li><a href="#mochi-properties">Mochi properties</a></li><li><a href="#mochi-methods">Mochi methods</a></li><li><a href="#extending-mochi">Extending Mochi</a></li></ul></li>
       <li><a href="#the-gameobjects-namespace">The GameObjects namespace</a></li>
+      <li><a href="#events">Events</a><ul class="sub"><li><a href="#on-off-and-once">on(), off() and once()</a></li><li><a href="#your-own-events-emit">Your own events: emit()</a></li><li><a href="#events-as-data">Events as data</a></li></ul></li>
+      <li><a href="#properties-as-data">Properties as data</a></li>
+      <li><a href="#scenes-loadscene">Scenes: loadScene()</a></li>
+      <li><a href="#starting-over">Starting over</a></li>
       <li><a href="#collision-targets-and-callbacks">Collision targets and callbacks</a></li>
       <li><a href="#input-mouse-and-keys">Input: mouse and keys</a><ul class="sub"><li><a href="#keyboard">Keyboard</a></li><li><a href="#key-codes">Key codes</a></li><li><a href="#mouse-p5js">Mouse (p5.js)</a></li><li><a href="#gameobjects-mouse-extras">GameObjects mouse extras</a></li><li><a href="#touch-screens">Touch screens</a></li></ul></li>
       <li><a href="#color-names">Color names</a></li>
+      <li><a href="#changes-in-v02">Changes in v0.2</a></li>
     </ul>
     <div class="sidebar-ref">
       <a href="getting-started.html"><span class="ref-icon learn">?</span> Learn GameObjects</a>
@@ -66,17 +71,17 @@
     <p class="section-num">Reference</p>
 <h1 id="gameobjectsjs-api-reference">GameObjects.js API Reference</h1>
 <p>Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the <a href="getting-started.html">guide</a>.</p>
-<p><strong>Version 0.1.0</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+</p>
+<p><strong>Version 0.2.0</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Using v0.1? See the <a href="v0.1/api.html">v0.1 reference</a> and <a href="#changes-in-v02">what changed in v0.2</a>.</p>
 <h2 id="loading-the-library">Loading the library</h2>
 <p>Load the scripts in this order in <code>index.html</code>:</p>
 <pre><code class="language-html">&lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.1/gameobjects.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;sketch.js&quot;&gt;&lt;/script&gt;
 </code></pre>
 <p>p5.sound is optional: GameObjects doesn't need it.</p>
-<p>GameObjects adds these globals: <strong><code>world</code></strong> (a <a href="#gameworld">GameWorld</a> created automatically), <strong><code>gameManager</code></strong> (a <a href="#gamemanager">GameManager</a> created automatically), <code>GameWorld</code>, <code>GameObject</code>, <code>GameGroup</code>, <code>GameManager</code>, <code>Mochi</code> and the <code>GameObjects</code> namespace. It works in p5.js global mode and instance mode. If Matter.js isn't loaded first, it throws an error explaining how to fix it.</p>
+<p>GameObjects adds these globals: <strong><code>world</code></strong> (a <a href="#gameworld">GameWorld</a> created automatically), <strong><code>gameManager</code></strong> (a <a href="#gamemanager">GameManager</a> created automatically), <code>GameWorld</code>, <code>GameObject</code>, <code>GameGroup</code>, <code>GameManager</code>, <code>Mochi</code>, <a href="#scenes-loadscene"><code>loadScene()</code></a> and the <code>GameObjects</code> namespace. It works in p5.js global mode and instance mode. If Matter.js isn't loaded first, it throws an error explaining how to fix it.</p>
 <h2 id="units-and-conventions">Units and conventions</h2>
 <table>
 <thead>
@@ -95,8 +100,8 @@
 <td>pixels per frame</td>
 </tr>
 <tr>
-<td><code>rotation</code>, <code>direction</code>, <code>rotationSpeed</code></td>
-<td>degrees (0 = pointing right, positive = clockwise)</td>
+<td><code>rotation</code>, <code>direction</code>, <code>rotationSpeed</code>, and angles you pass to methods</td>
+<td>the sketch's <code>angleMode()</code>: <strong>radians</strong> unless you call <code>angleMode(DEGREES)</code> (0 = pointing right, positive = clockwise)</td>
 </tr>
 <tr>
 <td><code>angle</code></td>
@@ -112,14 +117,23 @@
 </tr>
 </tbody>
 </table>
-<p>Rotation is always in degrees, whatever <code>angleMode()</code> is set to. Most methods that change an object return the object, so calls can be chained: <code>ball.setPosition(100, 50).setVelocity(3, 0)</code>.</p>
+<p>Angles follow <code>angleMode()</code>, like p5's own <code>rotate()</code>. p5 starts in radians, so to work in degrees put <code>angleMode(DEGREES)</code> in <code>setup()</code>:</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  angleMode(DEGREES);                                     // now rotation: 45 means 45 degrees
+  new GameObject(320, 300, 300, 20, { isStatic: true, rotation: 15 });
+}
+</code></pre>
+<p>The mode is read every time, so changing it part way through works. <code>angle</code> is always radians. Scene files always store degrees, whatever the mode (see <a href="#scenes-loadscene">Scenes</a>).</p>
+<p>Most methods that change an object return the object, so calls can be chained: <code>ball.setPosition(100, 50).setVelocity(3, 0)</code>.</p>
 <h2 id="the-frame-loop">The frame loop</h2>
 <p>Each frame, while a world is current:</p>
 <ol>
 <li><strong>Before <code>draw()</code></strong>, the world's <code>update()</code> runs: mouse dragging, each object's <code>update()</code>, one physics step (collision callbacks run here), then animations, lifespans and the camera.</li>
 <li><strong>Your <code>draw()</code></strong> runs.</li>
 <li><strong>After <code>draw()</code></strong>, the world's <code>draw()</code> draws every link and object (sorted by <code>depth</code>) through the camera.</li>
-<li><strong>Then your <code>drawOnTop()</code></strong> runs, if the sketch has one (see <a href="#drawontop">drawOnTop()</a>).</li>
+<li><strong>Then ProControls</strong>, if the <a href="https://procontrols.org">ProControls</a> library is loaded: <code>ProControls.draw()</code> draws its on-screen controls.</li>
+<li><strong>Last, your <code>drawOnTop()</code></strong> runs, if the sketch has one (see <a href="#drawontop">drawOnTop()</a>).</li>
 </ol>
 <p>For the first 5 seconds a sketch runs, a small "created with GameObjects.org" note is shown in the top right, over everything, then it fades away.</p>
 <p>If your sketch calls <code>world.update()</code> or <code>world.draw()</code> itself, the automatic step is skipped for that frame. Calling <code>update()</code> yourself switches <code>autoUpdate</code> off. Physics runs at a fixed step of 1/60 s per frame, so the game runs in slow motion if the frame rate drops.</p>
@@ -153,7 +167,7 @@ new GameObject(x, y, size)                    // a square
 new GameObject(x, y, width, height)
 new GameObject(x, y, width, height, options)
 new GameObject(x, y, size, options)
-new GameObject(options)                       // options.x, options.y, options.width, options.height
+new GameObject({ x, y, width, height, ...options })   // everything in one object
 </code></pre>
 <p>If <code>x</code> and <code>y</code> are missing, the object is placed at the centre of the canvas. The new object is added to the current world (or <code>options.world</code>) and to <code>world.objects</code>.</p>
 <h3 id="shapes">Shapes</h3>
@@ -263,7 +277,12 @@ new GameObject(options)                       // options.x, options.y, options.w
 <tr>
 <td><code>rotation</code></td>
 <td><code>0</code></td>
-<td>Starting angle in degrees</td>
+<td>Starting angle, in the sketch's <code>angleMode()</code></td>
+</tr>
+<tr>
+<td><code>angle</code></td>
+<td><code>0</code></td>
+<td>Starting angle in radians (instead of <code>rotation</code>)</td>
 </tr>
 <tr>
 <td><code>fixedRotation</code></td>
@@ -313,7 +332,12 @@ new GameObject(options)                       // options.x, options.y, options.w
 <tr>
 <td><code>visible</code></td>
 <td><code>true</code></td>
-<td><code>false</code> hides it (it still collides)</td>
+<td><code>false</code> hides it (it still moves and collides)</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td><code>false</code></td>
+<td><code>true</code> freezes it and takes it out of the game (see <a href="#turning-an-object-off">Turning an object off</a>)</td>
 </tr>
 <tr>
 <td><code>depth</code></td>
@@ -343,7 +367,12 @@ new GameObject(options)                       // options.x, options.y, options.w
 <tr>
 <td><code>name</code></td>
 <td><code>''</code></td>
-<td>For your own use</td>
+<td>Lets code find it: <code>group.player</code> in any group it's in (see <a href="#members-by-name">Members by name</a>)</td>
+</tr>
+<tr>
+<td><code>keep</code></td>
+<td><code>false</code></td>
+<td><a href="#scenes-loadscene"><code>loadScene()</code></a> leaves it in the game</td>
 </tr>
 <tr>
 <td><code>data</code></td>
@@ -381,15 +410,19 @@ new GameObject(options)                       // options.x, options.y, options.w
 </tr>
 <tr>
 <td><code>rotation</code></td>
-<td>Angle in degrees</td>
+<td>Angle, in the sketch's <code>angleMode()</code></td>
 </tr>
 <tr>
 <td><code>angle</code></td>
-<td>Angle in radians</td>
+<td>Angle in radians, always</td>
 </tr>
 <tr>
 <td><code>lookAt(x, y)</code>, <code>lookAt(obj)</code></td>
 <td>Turn to face a point or object, and stop spinning</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>The width. Setting it sets the width and the height.</td>
 </tr>
 <tr>
 <td><code>width</code>, <code>height</code></td>
@@ -433,11 +466,11 @@ new GameObject(options)                       // options.x, options.y, options.w
 </tr>
 <tr>
 <td><code>direction</code></td>
-<td>Direction of travel in degrees. Setting it keeps the speed.</td>
+<td>Direction of travel, in the sketch's <code>angleMode()</code>. Setting it keeps the speed.</td>
 </tr>
 <tr>
 <td><code>rotationSpeed</code></td>
-<td>Spin in degrees per frame</td>
+<td>Spin per frame, in the sketch's <code>angleMode()</code></td>
 </tr>
 <tr>
 <td><code>push(vx, vy)</code></td>
@@ -551,7 +584,11 @@ new GameObject(options)                       // options.x, options.y, options.w
 </tr>
 <tr>
 <td><code>visible</code></td>
-<td>Hide or show</td>
+<td>Hide or show. A hidden object still moves and collides.</td>
+</tr>
+<tr>
+<td><code>show()</code>, <code>hide()</code></td>
+<td>The same as <code>visible = true</code> and <code>visible = false</code>. Return the object.</td>
 </tr>
 <tr>
 <td><code>depth</code></td>
@@ -573,6 +610,7 @@ new GameObject(options)                       // options.x, options.y, options.w
 </table>
 <h3 id="collisions">Collisions</h3>
 <p>See <a href="#collision-targets-and-callbacks">Collision targets and callbacks</a> for what <code>target</code> can be.</p>
+<p>Collisions are <a href="#events">events</a>: <code>on('collide', target, fn)</code>. The three shortcuts call <code>on()</code>.</p>
 <table>
 <thead>
 <tr>
@@ -583,17 +621,17 @@ new GameObject(options)                       // options.x, options.y, options.w
 </thead>
 <tbody>
 <tr>
-<td><code>onCollide(target, fn)</code></td>
+<td><code>on('collide', target, fn)</code>, <code>onCollide(target, fn)</code></td>
 <td>object</td>
 <td>Run <code>fn(thisObject, other)</code> once, when touching starts</td>
 </tr>
 <tr>
-<td><code>onCollideEnd(target, fn)</code></td>
+<td><code>on('collideEnd', target, fn)</code>, <code>onCollideEnd(target, fn)</code></td>
 <td>object</td>
 <td>Run <code>fn(thisObject, other)</code> once, when touching stops</td>
 </tr>
 <tr>
-<td><code>whileTouching(target, fn)</code></td>
+<td><code>on('touching', target, fn)</code>, <code>whileTouching(target, fn)</code></td>
 <td>object</td>
 <td>Run <code>fn(thisObject, other)</code> every frame while touching</td>
 </tr>
@@ -709,12 +747,36 @@ new GameObject(options)                       // options.x, options.y, options.w
 </tr>
 <tr>
 <td><code>name</code>, <code>data</code></td>
-<td>Your own information</td>
+<td>A name to find it by, and your own information</td>
+</tr>
+<tr>
+<td><code>keep</code></td>
+<td><code>true</code> and <a href="#scenes-loadscene"><code>loadScene()</code></a> leaves it in the game</td>
 </tr>
 </tbody>
 </table>
+<h3 id="turning-an-object-off">Turning an object off</h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disabled</code></td>
+<td><code>true</code> turns the object off: it's frozen where it is, and it takes no part in collisions (nothing hits it and it hits nothing). Its <code>update()</code> doesn't run, it can't be dragged, its events don't fire and its <code>lifespan</code> waits. It is still drawn, exactly as before: how a turned-off object looks is up to you.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">door.disabled = true;     // frozen, and the player walks through it
+door.opacity = 120;       // if you want it to look different, say so
+door.disabled = false;    // back as it was, moving the way it was moving
+</code></pre>
+<p>Turned on again, the object gets back its own physics settings (<code>isStatic</code>, <code>isSensor</code>, what it <a href="#collisions">ignores</a>) and the velocity and spin it had. Code can still change its properties while it's off: setting <code>door.isStatic = true</code> or <code>door.velocityX = 3</code> while it's disabled takes effect when it's turned on.</p>
 <h3 id="extending-gameobject">Extending GameObject</h3>
-<p>Make your own kinds of object with <code>class ... extends GameObject</code> and override these two methods:</p>
+<p>Make your own kinds of object with <code>class ... extends GameObject</code> and override these two methods (your class can also have <a href="#your-own-events-emit">its own events</a> and <a href="#properties-as-data">properties for editors</a>):</p>
 <table>
 <thead>
 <tr>
@@ -750,7 +812,7 @@ new GameObject(options)                       // options.x, options.y, options.w
 <p>Don't give your class its own property with a built-in name, like <code>speed = 5</code> or <code>x = 0</code> at the top of the class. That makes a plain property that hides the real one, so <code>enemy.speed = 10</code> would do nothing. Use a different name (<code>topSpeed</code>), or set the built-in one in the constructor after <code>super()</code>: <code>this.speed = 5</code>. GameObjects prints a warning in the console if it finds one.</p>
 <hr />
 <h2 id="gamegroup">GameGroup</h2>
-<p>A collection of game objects. An object can be in any number of groups.</p>
+<p>A collection of game objects. <strong>Groups don't own objects:</strong> an object can be in any number of groups, and taking it out of one (with <code>remove()</code> or <code>group[i] = other</code>) leaves it in the world, still drawn and colliding. Only <code>destroy()</code> takes an object out of the game.</p>
 <h3 id="creating-a-group">Creating a group</h3>
 <pre><code class="language-js">let coins = new GameGroup();
 let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, color: 'gold' });
@@ -785,7 +847,7 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 </thead>
 <tbody>
 <tr>
-<td><code>create(x, y, width, height, options)</code></td>
+<td><code>create(x, y, width, height, options)</code>, <code>create({ x, y, ...options })</code></td>
 <td>GameObject</td>
 <td>Make a new object with the group's defaults (overridden by <code>options</code>) and add it to the group. Takes the same arguments as <code>new GameObject()</code>. Members don't inherit the group's <code>name</code>, but a <code>name</code> in <code>options</code> is used.</td>
 </tr>
@@ -812,7 +874,12 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 <tr>
 <td><code>[i]</code>, <code>get(i)</code></td>
 <td>GameObject</td>
-<td>Object at position <code>i</code>: <code>group[0]</code> is the first. Reading only: <code>group[i] = obj</code> does nothing (use <code>add()</code>).</td>
+<td>Object at position <code>i</code>: <code>group[0]</code> is the first. <code>group[i] = obj</code> puts an object in that slot (see <a href="#writing-to-a-group-by-index">Writing to a group by index</a>).</td>
+</tr>
+<tr>
+<td><code>group.player</code></td>
+<td>GameObject</td>
+<td>The member named <code>player</code> (see <a href="#members-by-name">Members by name</a>)</td>
 </tr>
 <tr>
 <td><code>first</code>, <code>last</code></td>
@@ -828,7 +895,7 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 </table>
 <h3 id="looping-and-searching">Looping and searching</h3>
 <p>Groups can be looped over with <code>for (let obj of group)</code>, or with an index and <code>group[i]</code>. It's safe to destroy objects while looping with <code>for...of</code>.</p>
-<p>A group is <strong>not an array</strong>: it reads like one (<code>group[i]</code>, <code>length</code>, <code>for...of</code>), but assigning <code>group[i] = obj</code> does nothing, and array methods it doesn't list below, like <code>push()</code> and <code>sort()</code>, don't exist. <code>toArray()</code> gives you a real array.</p>
+<p>A group is <strong>not an array</strong>. It works like one where it can (<code>group[i]</code>, <code>group[i] = obj</code>, <code>length</code>, <code>for...of</code>), but array methods it doesn't list below, like <code>push()</code> and <code>sort()</code>, don't exist. <code>toArray()</code> gives you a real array.</p>
 <table>
 <thead>
 <tr>
@@ -870,6 +937,35 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 </tr>
 </tbody>
 </table>
+<h3 id="writing-to-a-group-by-index">Writing to a group by index</h3>
+<p><code>group[i] = obj</code> puts <code>obj</code> in slot <code>i</code>. Assigning only changes the slot:</p>
+<ul>
+<li><strong>An object from outside the group</strong> takes slot <code>i</code>, and the object that was there <strong>leaves the group but stays in the world</strong>: it's still drawn and still collides. It isn't destroyed. To replace an object for good, destroy the old one yourself first:</li>
+</ul>
+<p><code>js
+  enemies[0].destroy();
+  enemies[0] = new GameObject(100, 50);   // the new one takes the empty slot</code></p>
+<ul>
+<li><strong>An object already in the group</strong> trades places with the one in slot <code>i</code>, so nothing leaves. That makes swaps and sorting safe:</li>
+</ul>
+<p>```js
+  [cards[0], cards[1]] = [cards[1], cards[0]];        // swap two members</p>
+<p>let sorted = cards.toArray().sort((a, b) =&gt; a.x - b.x);
+  for (let i = 0; i &lt; sorted.length; i++) cards[i] = sorted[i];   // now in order, left to right
+  ```</p>
+<ul>
+<li><strong><code>group[group.length] = obj</code></strong> adds to the end, the same as <code>group.add(obj)</code>.</li>
+<li><code>group[i] = group[i]</code> does nothing. Skipping past the end (<code>group[10] = obj</code> in a group of 3), or assigning something that isn't a live GameObject, does nothing and prints a warning once.</li>
+</ul>
+<p><code>group[i]</code> and <code>group.get(i)</code> read the same member.</p>
+<h3 id="members-by-name">Members by name</h3>
+<p>When an object with a name joins a group, the group can find it by that name:</p>
+<pre><code class="language-js">let level = new GameGroup();
+level.add(new GameObject({ x: 100, y: 50, name: 'player' }));
+level.player.color = 'red';
+world.objects.player;   // every object is in world.objects, so this works too
+</code></pre>
+<p>The name has to be a JavaScript name (letters, digits, <code>_</code> and <code>$</code>, not starting with a digit), like <code>player</code> or <code>coin2</code>. The name follows the object: it's cleared when the object leaves the group or is destroyed, and it moves if <code>obj.name</code> changes. A name the group itself uses (<code>length</code>, <code>add</code>, <code>visible</code>, <code>name</code>, ...) can't be used this way: it prints a warning once, and the group's own member wins. If two members have the same name, the first one keeps it (with a warning), and the next takes over if the first leaves.</p>
 <h3 id="changing-and-removing">Changing and removing</h3>
 <table>
 <thead>
@@ -883,7 +979,22 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 <tr>
 <td><code>set(properties)</code></td>
 <td>group</td>
-<td>Assign properties to every member: <code>group.set({ color: 'red', bounce: 1 })</code></td>
+<td>Assign the same properties to <strong>every</strong> member. To change one member, use its name or index: <code>group.player.color = 'red'</code>.</td>
+</tr>
+<tr>
+<td><code>visible</code></td>
+<td>boolean</td>
+<td><code>true</code> when every member is visible. Setting it shows or hides them all.</td>
+</tr>
+<tr>
+<td><code>show()</code>, <code>hide()</code></td>
+<td>group</td>
+<td>Show or hide every member</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td>boolean</td>
+<td><code>true</code> when every member is <a href="#turning-an-object-off">disabled</a>. Setting it turns them all off or on.</td>
 </tr>
 <tr>
 <td><code>destroyAll()</code></td>
@@ -897,6 +1008,9 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 </tr>
 </tbody>
 </table>
+<pre><code class="language-js">coins.set({ color: 'gold', bounce: 0.8 });   // every coin is gold and bouncy
+</code></pre>
+<p><code>set()</code> always means "set these on every member". (In power5.cc, patches and panels use <code>set(name, value)</code> to set one thing by name; a group's <code>set()</code> doesn't work that way.)</p>
 <h3 id="group-collisions">Group collisions</h3>
 <p>The same as for a single object, but they apply to <strong>every</strong> member, including ones added later. In callbacks, the first argument is the member involved.</p>
 <table>
@@ -908,6 +1022,11 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>on(event, target, fn)</code>, <code>once(...)</code>, <code>off(...)</code></td>
+<td>group</td>
+<td><a href="#events">Events</a> for every member: <code>fn(member, ...)</code></td>
+</tr>
 <tr>
 <td><code>onCollide(target, fn)</code></td>
 <td>group</td>
@@ -1138,7 +1257,7 @@ let coins = new GameGroup({ shape: 'circle', isSensor: true, isStatic: true, col
 <tr>
 <td><code>clear()</code></td>
 <td>world</td>
-<td>Destroy every object and link. Groups keep their settings and collision rules.</td>
+<td><strong>Start over:</strong> destroy every object and link, walls and <a href="#scenes-loadscene">kept</a> objects too. Groups keep their settings and collision rules. See <a href="#starting-over">Starting over</a>.</td>
 </tr>
 <tr>
 <td><code>makeCurrent()</code></td>
@@ -1550,7 +1669,7 @@ new Mochi(x, y, options)        // size 48
 </tr>
 </tbody>
 </table>
-<p>Mochi has <code>fixedRotation: true</code> and rounded corners by default, so it stays upright.</p>
+<p>Mochi has <code>fixedRotation: true</code> and rounded corners by default, so it stays upright. Like any GameObject, everything can also go in one object: <code>new Mochi({ x: 200, y: 100, size: 40, mood: 'sleepy' })</code>.</p>
 <h3 id="mochi-properties">Mochi properties</h3>
 <table>
 <thead>
@@ -1667,11 +1786,27 @@ new Mochi(x, y, options)        // size 48
 </tr>
 <tr>
 <td><code>GameObjects.version</code></td>
-<td><code>'0.1.0'</code></td>
+<td><code>'0.2.0'</code></td>
 </tr>
 <tr>
-<td><code>GameObjects.GameWorld</code>, <code>.GameObject</code>, <code>.GameGroup</code>, <code>.GameCamera</code>, <code>.GameLink</code></td>
+<td><code>GameObjects.GameWorld</code>, <code>.GameObject</code>, <code>.GameGroup</code>, <code>.GameCamera</code>, <code>.GameLink</code>, <code>.Mochi</code></td>
 <td>The classes</td>
+</tr>
+<tr>
+<td><code>GameObjects.loadScene(scene)</code></td>
+<td>The same as the global <a href="#scenes-loadscene"><code>loadScene()</code></a></td>
+</tr>
+<tr>
+<td><code>GameObjects.scenes</code></td>
+<td>Scene files handed to <code>loadScene()</code> without fetching: <code>GameObjects.scenes['scenes/level1.scene.json'] = text</code></td>
+</tr>
+<tr>
+<td><code>GameObjects.eventsOf(cls)</code>, <code>GameObjects.propertiesOf(cls)</code></td>
+<td>Every <a href="#events-as-data">event</a> or <a href="#properties-as-data">property</a> a class declares, its parents' included. Work for <code>GameWorld</code> too.</td>
+</tr>
+<tr>
+<td><code>GameObjects.sceneTools</code></td>
+<td><code>make(line, where)</code> and <code>findClass(name)</code>, for scene editors</td>
 </tr>
 </tbody>
 </table>
@@ -1679,8 +1814,257 @@ new Mochi(x, y, options)        // size 48
 let run = GameObjects.spriteSheet(sheet, 48, 48, 4, 4);   // frames 4, 5, 6, 7
 </code></pre>
 <hr />
+<h2 id="events">Events</h2>
+<p>Things that happen to an object are <strong>events</strong>. Collisions are events, and your own classes can add more.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When</th>
+<th>Handler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'collide'</code></td>
+<td>the object starts touching the target</td>
+<td><code>fn(me, other)</code>, once</td>
+</tr>
+<tr>
+<td><code>'collideEnd'</code></td>
+<td>it stops touching the target</td>
+<td><code>fn(me, other)</code>, once</td>
+</tr>
+<tr>
+<td><code>'touching'</code></td>
+<td>while it touches the target</td>
+<td><code>fn(me, other)</code>, every frame</td>
+</tr>
+</tbody>
+</table>
+<p>Event names are lowerCamel and have no "on" in front.</p>
+<h3 id="on-off-and-once">on(), off() and once()</h3>
+<p>GameObject and GameGroup both have these. The target is optional (see <a href="#collision-targets-and-callbacks">Collision targets</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on(event, target, fn)</code>, <code>on(event, fn)</code></td>
+<td>object</td>
+<td>Run <code>fn</code> every time the event happens. An event can have many handlers.</td>
+</tr>
+<tr>
+<td><code>once(event, target, fn)</code>, <code>once(event, fn)</code></td>
+<td>object</td>
+<td>The same, but only the first time</td>
+</tr>
+<tr>
+<td><code>off(event)</code></td>
+<td>object</td>
+<td>Take off every handler for the event</td>
+</tr>
+<tr>
+<td><code>off(event, fn)</code></td>
+<td>object</td>
+<td>Take off that handler</td>
+</tr>
+<tr>
+<td><code>off(event, target)</code>, <code>off(event, target, fn)</code></td>
+<td>object</td>
+<td>Take off the handlers for that target</td>
+</tr>
+<tr>
+<td><code>emit(event, ...args)</code></td>
+<td>object</td>
+<td>Fire an event (GameObject only, see below)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">player.on('collide', coins, (me, coin) =&gt; {
+  coin.destroy();
+  gameManager.addScore(1);
+});
+player.once('collide', lava, () =&gt; player.say('Ouch!'));
+player.off('collide', coins);
+</code></pre>
+<p><code>onCollide(target, fn)</code>, <code>onCollideEnd(target, fn)</code> and <code>whileTouching(target, fn)</code> are shortcuts for <code>on('collide', ...)</code>, <code>on('collideEnd', ...)</code> and <code>on('touching', ...)</code>.</p>
+<p>A misspelled event name never fires, so <code>on()</code> checks it against the events the class declares, and prints a hint once: <code>GameObjects: Robot has no event 'colide'. Did you mean 'collide'?</code> For a group, the check waits a frame, so its members exist by then.</p>
+<p>Handlers don't run while an object is <a href="#turning-an-object-off">disabled</a>.</p>
+<h3 id="your-own-events-emit">Your own events: emit()</h3>
+<p>A class of yours can have events of its own. Declare them in <code>static events</code> (see the next section), fire them with <code>this.emit(event, ...args)</code>, and every handler hooked up with <code>on()</code> runs as <code>fn(me, ...args)</code>. Handlers on the object's groups run too.</p>
+<pre><code class="language-js">class Robot extends GameObject {
+  static events = {
+    defeated: { label: 'Is defeated', args: ['me', 'by'], help: 'Runs when {me} runs out of health.' },
+  };
+  hit(by) {
+    this.data.hp -= 1;
+    if (this.data.hp &lt;= 0) this.emit('defeated', by);
+  }
+}
+
+robot.on('defeated', (me, by) =&gt; {
+  me.destroy();
+  gameManager.addScore(10);
+});
+</code></pre>
+<p>With a target, <code>on(event, target, fn)</code> runs only when the first argument after <code>me</code> is that object (or a member of that group).</p>
+<h3 id="events-as-data">Events as data</h3>
+<p>Every class lists its events in a <code>static events</code> object, keyed by event name. Editors like power5.cc read it for their Events panel and autocomplete. GameObject's own:</p>
+<pre><code class="language-js">static events = {
+  collide:    { label: 'Starts touching', args: ['me', 'other'], target: true, help: 'Runs once when {me} starts touching {with}.', verb: 'Hits' },
+  collideEnd: { label: 'Stops touching',  args: ['me', 'other'], target: true, help: 'Runs once when {me} stops touching {with}.', verb: 'Leaves' },
+  touching:   { label: 'While touching',  args: ['me', 'other'], target: true, help: 'Runs every frame while {me} is touching {with}.', verb: 'Touches' },
+};
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label</code></td>
+<td>A short description for a menu</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>The names of the handler's arguments</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td><code>true</code> if the event takes a target ("with")</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>A sentence explaining it. <code>{me}</code> is the object and <code>{with}</code> is the target.</td>
+</tr>
+<tr>
+<td><code>verb</code></td>
+<td>A word for it in a sentence ("player Hits coin")</td>
+</tr>
+</tbody>
+</table>
+<p><code>GameObject.eventsOf(Robot)</code> returns every event of a class, walking up the class chain: Robot's own, plus GameObject's. A subclass's entry wins over its parent's.</p>
+<hr />
+<h2 id="properties-as-data">Properties as data</h2>
+<p>GameObject, Mochi and GameWorld list their settable properties in <code>static properties</code>, so editors can build panels for them. Each entry says what kind of value it is:</p>
+<pre><code class="language-js">static properties = {
+  bounce: { kind: 'number', label: 'Bounce', min: 0, max: 1, step: 0.05, def: 0.2, help: 'How bouncy it is ...' },
+  isStatic: { kind: 'bool', label: 'Static', def: false, help: '...' },
+  // ...
+};
+</code></pre>
+<table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'number'</code></td>
+<td>a number, with optional <code>min</code>, <code>max</code> and <code>step</code></td>
+</tr>
+<tr>
+<td><code>'bool'</code></td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td><code>'color'</code></td>
+<td>a color</td>
+</tr>
+<tr>
+<td><code>'select'</code></td>
+<td>one of <code>options</code> (an array)</td>
+</tr>
+<tr>
+<td><code>'text'</code></td>
+<td>a string</td>
+</tr>
+<tr>
+<td><code>'angle'</code></td>
+<td>an angle: panels show degrees, and code uses <code>angleMode()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every entry also has <code>label</code>, <code>def</code> (the default) and <code>help</code>. GameObject declares <code>name</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>size</code>, <code>rotation</code>, <code>color</code>, <code>stroke</code>, <code>strokeWeight</code>, <code>opacity</code>, <code>label</code>, <code>labelColor</code>, <code>labelSize</code>, <code>depth</code>, <code>flipX</code>, <code>flipY</code>, <code>visible</code>, <code>bounce</code>, <code>friction</code>, <code>airFriction</code>, <code>density</code>, <code>isStatic</code>, <code>isSensor</code>, <code>fixedRotation</code>, <code>disabled</code>, <code>draggable</code>, <code>keep</code>, <code>lifespan</code> and <code>showRotation</code>. Mochi adds <code>mood</code>, <code>walkSpeed</code>, <code>jumpPower</code>, <code>reactions</code>, <code>naps</code> and <code>cheeks</code>, and changes some defaults. GameWorld declares <code>gravityX</code>, <code>gravityY</code>, <code>timeScale</code>, <code>background</code>, <code>paused</code> and <code>debug</code>.</p>
+<p><code>GameObject.propertiesOf(Mochi)</code> returns every property of a class, its parents' included. Your own classes can declare theirs the same way.</p>
+<hr />
+<h2 id="scenes-loadscene">Scenes: loadScene()</h2>
+<p>A scene is a JSON file that lists the objects in a level and where they are. Keep them in a <code>scenes</code> folder: <code>scenes/level1.scene.json</code>.</p>
+<pre><code class="language-json">{
+  &quot;width&quot;: 640,
+  &quot;height&quot;: 360,
+  &quot;objects&quot;: [
+    { &quot;type&quot;: &quot;GameObject&quot;, &quot;name&quot;: &quot;ground&quot;, &quot;x&quot;: 320, &quot;y&quot;: 345, &quot;width&quot;: 640, &quot;height&quot;: 30, &quot;isStatic&quot;: true },
+    { &quot;type&quot;: &quot;Robot&quot;, &quot;name&quot;: &quot;robot1&quot;, &quot;x&quot;: 120, &quot;y&quot;: 100, &quot;data.hp&quot;: 3,
+      &quot;events&quot;: [{ &quot;on&quot;: &quot;collide&quot;, &quot;with&quot;: &quot;Coin&quot;, &quot;call&quot;: &quot;collectCoin&quot; }] },
+    { &quot;type&quot;: &quot;Mochi&quot;, &quot;name&quot;: &quot;player&quot;, &quot;x&quot;: 60, &quot;y&quot;: 300, &quot;keep&quot;: true }
+  ]
+}
+</code></pre>
+<ul>
+<li><strong><code>type</code></strong> is a class: <code>GameObject</code>, <code>Mochi</code>, or a class of your sketch that extends GameObject. A class of yours is made with <code>new Robot(x, y)</code>.</li>
+<li><strong><code>name</code></strong> lets code find the object: <code>level.robot1</code>.</li>
+<li><strong>Every other key</strong> is a property set on the object after it's made. Dotted keys set nested fields: <code>"data.hp": 3</code> sets <code>obj.data.hp</code>.</li>
+<li><strong>Angles are always degrees</strong> in a scene file (<code>"rotation": 90</code>), whatever the sketch's <code>angleMode()</code>.</li>
+<li><strong><code>events</code></strong> hook up handlers: <code>on</code> is the <a href="#events">event</a>, <code>with</code> (optional) is what it's with, and <code>call</code> is the name of a function in your sketch. The function is looked up by name when the event fires, and runs as <code>collectCoin(me, other)</code>. <code>with</code> can be an object in the scene by name, a class (<code>Coin</code>: any coin), or a GameObject or GameGroup variable of your sketch; <code>"a, b"</code> matches either.</li>
+</ul>
+<p>Loading:</p>
+<pre><code class="language-js">let level;
+
+async function setup() {                  // p5 2.x: setup() can wait
+  createCanvas(640, 360);
+  level = await loadScene('level1');      // fetches scenes/level1.scene.json
+  level.robot1.color = 'red';
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loadScene(data)</code></td>
+<td>A GameGroup, right away, built from a scene object</td>
+</tr>
+<tr>
+<td><code>loadScene('level1')</code></td>
+<td>A Promise of the GameGroup. It fetches <code>scenes/level1.scene.json</code> (a path ending in <code>.json</code> is used as it is). In p5 1.x, use <code>loadScene('level1').then(level =&gt; { ... })</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The group has the scene's objects, <a href="#members-by-name">by name</a>, and its <code>name</code> is the scene's name (<code>'level1'</code>).</p>
+<p><strong>What loadScene() clears:</strong> it removes every object already in the world first, so each scene starts fresh, except objects with <code>keep = true</code> and the walls from <code>world.addWalls()</code>. A kept object whose name is in the new scene is reused: it's moved to the scene's spot, stopped, and given that scene's events, instead of a second one being made. That's how a player carries from level to level:</p>
+<pre><code class="language-js">player.keep = true;
+level = await loadScene('level2');   // the same player, at level 2's start
+</code></pre>
+<p><strong>Handing it files:</strong> if <code>GameObjects.scenes[path]</code> has the file's text (or the scene object), <code>loadScene()</code> uses it straight away, without fetching, and returns the group right away. power5.cc does this: <code>GameObjects.scenes['scenes/level1.scene.json'] = text</code>. <code>loadScene('level1')</code> finds it under <code>scenes/level1.scene.json</code>, <code>level1.scene.json</code> or <code>level1</code>.</p>
+<p>If something in a scene is wrong (a class that doesn't exist, a function that isn't there), that object or event is skipped and a message explains it once.</p>
+<h2 id="starting-over">Starting over</h2>
+<p><code>world.clear()</code> is how to start over: it destroys every object and link in the world, walls and kept objects included. Groups you made stay, empty, with their settings and collision rules, so you can fill them again.</p>
+<pre><code class="language-js">function levelStarted(level) {
+  world.clear();
+  world.addWalls();
+  buildLevel(level);
+}
+</code></pre>
+<p><code>loadScene()</code> does its own clearing, which spares kept objects and walls (see above).</p>
+<hr />
 <h2 id="collision-targets-and-callbacks">Collision targets and callbacks</h2>
-<p>The collision methods (<code>onCollide</code>, <code>onCollideEnd</code>, <code>whileTouching</code>, <code>isTouching</code>, <code>ignore</code>) take a <strong>target</strong>:</p>
+<p>The collision methods (<code>on('collide', ...)</code>, <code>onCollide</code>, <code>onCollideEnd</code>, <code>whileTouching</code>, <code>isTouching</code>, <code>ignore</code>) take a <strong>target</strong>:</p>
 <table>
 <thead>
 <tr>
@@ -1957,6 +2341,18 @@ player.fill('seagreen');
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="changes-in-v02">Changes in v0.2</h2>
+<p>v0.2 makes GameObjects, ProControls and the power5.cc editor share one way of doing things. Most sketches keep working. These are the changes to check:</p>
+<ul>
+<li><strong>Angles follow <code>angleMode()</code></strong> (the breaking change). <code>rotation</code>, <code>direction</code>, <code>rotationSpeed</code> and the <code>rotation</code> option used to be degrees always. Now they follow the sketch's <code>angleMode()</code>, like p5's <code>rotate()</code>, and p5 starts in radians. <strong>Fix:</strong> add <code>angleMode(DEGREES)</code> to <code>setup()</code> in any sketch that uses degrees. <code>angle</code> is still radians.</li>
+<li><strong><code>group[i] = obj</code> works</strong> (it used to do nothing): see <a href="#writing-to-a-group-by-index">Writing to a group by index</a>.</li>
+<li><strong>Members by name:</strong> a group finds a member named <code>player</code> as <code>group.player</code>. A member whose name is one the group uses (<code>length</code>, <code>visible</code>, ...) isn't found that way, and a warning says so.</li>
+<li><strong>New:</strong> <code>on()</code>, <code>off()</code>, <code>once()</code> and <code>emit()</code> (<a href="#events">Events</a>), <code>disabled</code> (<a href="#turning-an-object-off">Turning an object off</a>), <code>show()</code> and <code>hide()</code>, <code>group.visible</code>, <code>group.disabled</code>, <code>size</code>, <code>keep</code>, <a href="#scenes-loadscene"><code>loadScene()</code></a>, <code>static events</code> and <code>static properties</code>, <code>group.create({ ... })</code>.</li>
+<li><strong>Draw order:</strong> if ProControls is loaded, <code>ProControls.draw()</code> runs after the world is drawn and before <code>drawOnTop()</code>.</li>
+<li><strong>Messages</strong> all start with <code>GameObjects:</code>, say what to do, and are shown once.</li>
+</ul>
+<p>The v0.1 docs are kept at <a href="v0.1/getting-started.html">docs/v0.1</a>. To stay on v0.1, keep <code>@v0.1</code> in your script line.</p>
     <nav class="pager">
       <span></span>
       <span></span>
@@ -1966,6 +2362,6 @@ player.fill('seagreen');
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=ccb911df"></script>
+  <script src="js/docs.js?v=2efd2579"></script>
 </body>
 </html>

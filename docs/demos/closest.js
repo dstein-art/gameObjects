@@ -3,6 +3,7 @@ let player;
 
 function setup() {
   createCanvas(640, 320);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0;
 
   rocks = new GameGroup({ shape: 'polygon', sides: 6, color: '#adb5bd', isStatic: true });

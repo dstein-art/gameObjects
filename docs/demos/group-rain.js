@@ -4,6 +4,7 @@ let splashes = 0;
 
 function setup() {
   createCanvas(640, 320);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
   world.gravityY = 0.4;
 
   ground = new GameObject(320, 310, 640, 20, { isStatic: true, color: '#5c940d' });

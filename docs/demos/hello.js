@@ -1,5 +1,6 @@
 function setup() {
   createCanvas(640, 320);
+  angleMode(DEGREES); // angles in degrees (rotation: 90 is a quarter turn)
 
   // GameObjects gives you a world called `world`, with gravity pulling down.
 

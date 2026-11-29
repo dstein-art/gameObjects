@@ -55,6 +55,24 @@ bullets.onCollide(enemies, (bullet, enemy) => {
 
 > **Tip:** it's completely safe to `destroy()` objects inside these callbacks.
 
+### The same thing, with `on()`
+
+Collisions are **events**, and every event can be hooked up with **`on(event, target, callback)`**. `onCollide()` is a shortcut for `on('collide', ...)`:
+
+```js
+player.on('collide', coins, (me, coin) => coin.destroy());   // the same as player.onCollide(coins, ...)
+player.once('collide', lava, () => player.say('Hot!'));       // only the first time
+player.off('collide', coins);                                 // stop reacting to coins
+```
+
+| Event | Shortcut | When |
+|---|---|---|
+| `'collide'` | `onCollide` | once, when touching starts |
+| `'collideEnd'` | `onCollideEnd` | once, when touching stops |
+| `'touching'` | `whileTouching` | every frame while touching |
+
+Your own classes can have events too, like `'defeated'` or `'opened'`: see [your own events](api.html#your-own-events-emit) in the API.
+
 ## When touching stops: `onCollideEnd`
 
 **`onCollideEnd(target, callback)`** runs once, when two things **stop** touching:
@@ -178,6 +196,7 @@ Turn on `world.debug = true`. Outlines are **green**, turn **red** while touchin
 | | |
 |---|---|
 | `isSensor: true` | Overlaps instead of colliding |
+| `on(event, target, fn)`, `once(...)`, `off(...)` | Hook up, once, or take off a handler: `'collide'`, `'collideEnd'`, `'touching'` |
 | `onCollide(target, fn)` | Once, when touching starts. `fn(self, other)` |
 | `onCollideEnd(target, fn)` | Once, when touching stops |
 | `whileTouching(target, fn)` | Every frame while touching |

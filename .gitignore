@@ -32,6 +32,7 @@
 CLAUDE.md
 CLAUDE.local.md
 .mcp.json
+.private/
 
 # operating system and editor files
 .DS_Store

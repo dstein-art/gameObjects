@@ -2567,7 +2567,6 @@
   // name is in the new scene is moved there instead of making a second one.
   // GameObjects.scenes[path] = text hands it files without fetching (power5.cc does).
   let SCENE_MADE_WITH = { type: 1, lib: 1, name: 1, x: 1, y: 1, shape: 1, sides: 1, vertices: 1, size: 1, events: 1 };
-  let LEGACY_EVENTS = { onCollide: 'collide', onCollideEnd: 'collideEnd', whileTouching: 'touching' };
   lib.scenes = {};
 
   // a class (or any global) of the sketch by name, even one declared with
@@ -2711,11 +2710,7 @@
       if (!ev || typeof ev.on !== 'string' || !IDENTIFIER.test(ev.on)) continue;
       if (typeof ev.call !== 'string' || !IDENTIFIER.test(ev.call)) continue; // no function picked yet
       let events = declared(obj.constructor, 'events');
-      let name = LEGACY_EVENTS[ev.on] || ev.on;
-      if (!(name in events) && /^on[A-Z]/.test(name)) {
-        let plain = name.charAt(2).toLowerCase() + name.slice(3); // onDefeated → defeated
-        if (plain in events) name = plain;
-      }
+      let name = ev.on;
       if (!(name in events)) {
         warnUnknownEvent(`${where}: ${obj.constructor.name || 'this object'}`, name, Object.keys(events));
         continue;

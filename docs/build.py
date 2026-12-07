@@ -77,6 +77,7 @@ API_PAGE = ("api", "API Reference", ROOT.parent / "API.md")
 
 # Every major release: linked at the foot of the sidebar, outside the numbered sections
 RELEASES_PAGE = ("releases", "Release History")
+POWER5_PAGE = ("power5", "Making Game Objects for power5")
 
 # The footer, like the other David Stein sites. This list is a fallback: when the
 # page loads, docs.js fetches the current list from davidstein.us/shared/footer.json.
@@ -148,6 +149,7 @@ LAYOUT = """<!DOCTYPE html>
   <nav class="sidebar">
 {sidebar}
     <div class="sidebar-foot">
+      <a href="power5.html"{power5_current}>Making Game Objects for power5</a>
       <a href="releases.html"{releases_current}>Release History</a>
       <a href="../index.html">← Home</a>
     </div>
@@ -286,6 +288,7 @@ def render(md, slug, title, text, kicker, area, prev=None, nxt=None):
         top_examples=on if area == "examples" else "",
         top_api=on if area == "api" else "",
         releases_current=' class="current" aria-current="page"' if slug == "releases" else "",
+        power5_current=' class="current" aria-current="page"' if slug == "power5" else "",
         body=body,
         version=VERSION,
         kicker=kicker,
@@ -335,6 +338,10 @@ def build():
     # the release history
     slug, title = RELEASES_PAGE
     render(md, slug, title, (SRC / f"{slug}.md").read_text(encoding="utf-8"), "Releases", "learn")
+
+    # for people writing game objects for power5.cc's Scene Editor
+    slug, title = POWER5_PAGE
+    render(md, slug, title, (SRC / f"{slug}.md").read_text(encoding="utf-8"), "Libraries", "learn")
 
     # the home page isn't built from Markdown, but it uses the same files
     home = ROOT.parent / "index.html"

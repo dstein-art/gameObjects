@@ -4,9 +4,35 @@ Every major release of GameObjects.js, newest first. Each one lists the lines th
 
 Small releases (like v0.2.1) fix things without breaking sketches, and your sketch picks them up by itself: `@v0.2` in the script line always loads the newest v0.2 release. A **major** release (like v0.2 after v0.1) can change how things work, so a sketch only moves to it when you change the script line. Sketches that load `@v0.1` keep getting v0.1.
 
-## v0.2 (current)
+## v0.3 (current)
 
-**Released November 29, 2026** · Help files: [Learn](getting-started.html) · [API Reference](api.html) · [Example Games](examples.html)
+**Released December 6, 2026** · Help files: [Learn](getting-started.html) · [API Reference](api.html) · [Example Games](examples.html) · [Making Game Objects for power5](power5.html)
+
+v0.3 lets editors like power5.cc list GameObjects' game objects, and those of other libraries built on it, in their Scene Editor. **There are no breaking changes:** a sketch that works with v0.2 works the same with v0.3. Only the script line changes, from `@v0.2` to `@v0.3`.
+
+### Load the scripts in this order in `index.html`
+
+```html
+<!-- 1. p5.js and p5.sound -->
+<script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
+<!-- 2. the physics engine -->
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<!-- 3. GameObjects -->
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.3/gameobjects.min.js"></script>
+```
+
+### New in v0.3
+
+- **[Making Game Objects for power5](power5.html):** a new page on writing game objects, or a whole library of them, for power5.cc's Scene Editor.
+- **`static about`** on a class says how an editor shows it: a label, an icon, a category and a sentence of help. GameObject, Mochi and the world have one. `GameObjects.aboutOf(cls)` reads it.
+- **`GameObjects.classes`** lists the classes scenes can use, by name. A library adds its own: `GameObjects.classes.MovingPlatform = MovingPlatform`.
+- **`power5Libraries`:** GameObjects adds itself to this global list, for editors to find. Nothing in GameObjects depends on it.
+- **Scenes:** an object can say which library its class comes from (`"lib": "platformkit"`). If that library isn't loaded, the object is left out with a message, and the rest of the scene still loads.
+
+## v0.2
+
+**Released November 29, 2026** · Help files: the current ones ([Learn](getting-started.html) · [API Reference](api.html) · [Example Games](examples.html)), since v0.3 only added to them
 
 v0.2 makes GameObjects, the [ProControls](https://procontrols.org) library and the power5.cc editor share one way of doing things: events, properties, groups and scenes all work the same way in all three.
 

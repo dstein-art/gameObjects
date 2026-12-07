@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=f1c19c49" />
+  <link rel="stylesheet" href="css/docs.css?v=3c23ff99" />
 </head>
 <body class="page-api">
   <header class="topbar">
@@ -65,6 +65,7 @@
       <a href="getting-started.html"><span class="ref-icon learn">?</span> Learn GameObjects</a>
     </div>
     <div class="sidebar-foot">
+      <a href="power5.html">Making Game Objects for power5</a>
       <a href="releases.html">Release History</a>
       <a href="../index.html">← Home</a>
     </div>
@@ -73,13 +74,13 @@
     <p class="section-num">Reference</p>
 <h1 id="gameobjectsjs-api-reference">GameObjects.js API Reference</h1>
 <p>Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the <a href="getting-started.html">guide</a>.</p>
-<p><strong>Version 0.2.0</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Using v0.1? See the <a href="v0.1/api.html">v0.1 reference</a> and <a href="#changes-in-v02">what changed in v0.2</a>.</p>
+<p><strong>Version 0.3.0</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: <a href="releases.html">release history</a> · Using v0.1? See the <a href="v0.1/api.html">v0.1 reference</a>.</p>
 <h2 id="loading-the-library">Loading the library</h2>
 <p>Load the scripts in this order in <code>index.html</code>:</p>
 <pre><code class="language-html">&lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.3/gameobjects.min.js&quot;&gt;&lt;/script&gt;
 &lt;script src=&quot;sketch.js&quot;&gt;&lt;/script&gt;
 </code></pre>
 <p>p5.sound is optional: GameObjects doesn't need it.</p>
@@ -1868,7 +1869,7 @@ new Mochi(x, y, options)        // size 48
 </tr>
 <tr>
 <td><code>GameObjects.version</code></td>
-<td><code>'0.2.0'</code></td>
+<td><code>'0.3.0'</code></td>
 </tr>
 <tr>
 <td><code>GameObjects.GameWorld</code>, <code>.GameObject</code>, <code>.GameGroup</code>, <code>.GameCamera</code>, <code>.GameLink</code>, <code>.Mochi</code></td>
@@ -1887,11 +1888,20 @@ new Mochi(x, y, options)        // size 48
 <td>Every <a href="#events-as-data">event</a> or <a href="#properties-as-data">property</a> a class declares, its parents' included. Work for <code>GameWorld</code> too.</td>
 </tr>
 <tr>
+<td><code>GameObjects.classes</code></td>
+<td>The game object classes scenes and editors can use, by name: <code>{ GameObject, Mochi }</code> to start with. Add yours: <code>GameObjects.classes.Robot = Robot</code> (see <a href="power5.html">Making game objects for power5</a>).</td>
+</tr>
+<tr>
+<td><code>GameObjects.aboutOf(cls)</code></td>
+<td>A class's <code>static about</code> (how editors show it), its parents' included</td>
+</tr>
+<tr>
 <td><code>GameObjects.sceneTools</code></td>
-<td><code>make(line, where)</code> and <code>findClass(name)</code>, for scene editors</td>
+<td><code>make(line, where)</code> and <code>findClass(name, lib)</code>, for scene editors</td>
 </tr>
 </tbody>
 </table>
+<p>GameObjects also adds itself to the global <code>power5Libraries</code> array (id <code>'gameobjects'</code>), which editors like power5.cc read. See <a href="power5.html">Making game objects for power5</a>.</p>
 <pre><code class="language-js">let sheet = await loadImage('hero.png');
 let run = GameObjects.spriteSheet(sheet, 48, 48, 4, 4);   // frames 4, 5, 6, 7
 </code></pre>
@@ -2099,6 +2109,7 @@ robot.on('defeated', (me, by) =&gt; {
 <li><strong><code>name</code></strong> lets code find the object: <code>level.robot1</code>.</li>
 <li><strong>Every other key</strong> is a property set on the object after it's made. Dotted keys set nested fields: <code>"data.hp": 3</code> sets <code>obj.data.hp</code>.</li>
 <li><strong>Angles are always degrees</strong> in a scene file (<code>"rotation": 90</code>), whatever the sketch's <code>angleMode()</code>.</li>
+<li><strong><code>lib</code></strong> (optional) names the library a class comes from, like <code>"lib": "platformkit"</code>. If that library isn't loaded, the object is left out, with a message, and the rest of the scene loads. A top-level <code>"libraries"</code> list of versions is for editors and is ignored. See <a href="power5.html#scene-files-that-use-libraries">Making game objects for power5</a>.</li>
 <li><strong><code>events</code></strong> hook up handlers: <code>on</code> is the <a href="#events">event</a>, <code>with</code> (optional) is what it's with, and <code>call</code> is the name of a function in your sketch. The function is looked up by name when the event fires, and runs as <code>collectCoin(me, other)</code>. <code>with</code> can be an object in the scene by name, a class (<code>Coin</code>: any coin), or a GameObject or GameGroup variable of your sketch; <code>"a, b"</code> matches either.</li>
 </ul>
 <p>Loading:</p>
@@ -2444,6 +2455,6 @@ player.fill('seagreen');
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=f1c19c49"></script>
+  <script src="js/docs.js?v=3c23ff99"></script>
 </body>
 </html>

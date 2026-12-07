@@ -27,7 +27,7 @@ Open `index.html` and make the `<head>` load these four scripts **in this order*
 <!-- 2. the physics engine -->
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
 <!-- 3. GameObjects -->
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.3/gameobjects.min.js"></script>
 ```
 
 Your `sketch.js` is loaded after these, in the `<body>`, as usual. This works the same in the p5.js Web Editor and on your own computer.

@@ -1,6 +1,6 @@
 {
   "name": "gameobjects-p5",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Physics-powered game objects for p5.js, built on Matter.js",
   "main": "gameobjects.js",
   "files": [

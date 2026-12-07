@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TWCP3RR3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Making Game Objects for power5 · GameObjects.js</title>
+  <!-- CodeMirror 5 (MIT) makes the demo code editable -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" />
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/javascript/javascript.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/edit/matchbrackets.js"></script>
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/docs.css?v=3c23ff99" />
+</head>
+<body class="page-power5">
+  <header class="topbar">
+    <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+    <a class="brand" href="../index.html"><span class="logo"><span class="logo-circle">●</span><span class="logo-square">■</span><span class="logo-triangle">▲</span></span> <span class="brand-name">GameObjects.org</span></a>
+    <span class="tagline">physics game objects for p5.js</span>
+    <nav class="topnav">
+      <a href="getting-started.html" class="current" aria-current="page">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="api.html">API</a>
+      <a href="api.html#search" class="search-link" title="Search the API" aria-label="Search the API"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+    </nav>
+  </header>
+  <nav class="sidebar">
+    <ol>
+      <li><a href="getting-started.html">Getting Started</a></li>
+      <li><a href="game-objects.html">Game Objects</a></li>
+      <li><a href="movement.html">Movement</a></li>
+      <li><a href="groups.html">Groups of Game Objects</a></li>
+      <li><a href="physics.html">Physics</a></li>
+      <li><a href="collisions.html">Collisions and Overlaps</a></li>
+      <li><a href="animation.html">Spritesheets and Animations</a></li>
+      <li><a href="sounds.html">Sounds</a></li>
+      <li><a href="input-camera.html">Player Input and Camera</a></li>
+      <li><a href="levels-score.html">Managing your Game with Levels and Score</a></li>
+      <li><a href="examples.html">Example Games</a><ul class="sub"><li><a href="example-basics.html">Physics Sandbox</a></li><li><a href="example-joints.html">Joints Playground</a></li><li><a href="example-breakout.html">Breakout</a></li><li><a href="example-platformer.html">Platformer</a></li><li><a href="example-space-shooter.html">Space Shooter</a></li><li><a href="example-snack-hunt.html">Mochi&#x27;s Snack Hunt</a></li></ul></li>
+    </ol>
+    <div class="sidebar-ref">
+      <a href="api.html"><span class="ref-icon">{ }</span> API Reference</a>
+    </div>
+    <div class="sidebar-foot">
+      <a href="power5.html" class="current" aria-current="page">Making Game Objects for power5</a>
+      <a href="releases.html">Release History</a>
+      <a href="../index.html">← Home</a>
+    </div>
+  </nav>
+  <main class="content">
+    <p class="section-num">Libraries</p>
+<h1 id="making-game-objects-for-power5">Making Game Objects for power5</h1>
+<p><a href="https://power5.cc">power5.cc</a> is a p5.js editor with a Scene Editor: you place game objects on a canvas, set them up in a panel, and save the level as a scene file that <a href="api.html#scenes-loadscene"><code>loadScene()</code></a> builds. This page is for anyone writing a class, or a whole library, of game objects that should show up there.</p>
+<p>Everything here is plain JavaScript data. None of it makes your code depend on power5: a sketch that loads p5, Matter.js and GameObjects works the same with or without it.</p>
+<h2 id="what-a-class-tells-the-editor">What a class tells the editor</h2>
+<p>A game object class can carry three static fields. All three are <strong>plain data</strong>, with no functions and no class references, because the editor copies them out of the sketch's frame.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static about</code></td>
+<td>How the class appears in the palette</td>
+</tr>
+<tr>
+<td><code>static properties</code></td>
+<td>The settings in its panel</td>
+</tr>
+<tr>
+<td><code>static events</code></td>
+<td>The events it can fire, for the Events panel</td>
+</tr>
+</tbody>
+</table>
+<p>A subclass gets its parents' entries too, and its own entries win. <code>GameObject.propertiesOf(Robot)</code>, <code>GameObject.eventsOf(Robot)</code> and <code>GameObjects.aboutOf(Robot)</code> return the merged result.</p>
+<h3 id="static-about"><code>static about</code></h3>
+<pre><code class="language-js">class Robot extends GameObject {
+  static about = {
+    label: 'Robot',
+    icon: '🤖',
+    category: 'Enemies',
+    help: 'Walks back and forth and turns around at walls.',
+    docs: 'https://example.com/robot',
+    tags: ['enemy', 'walker'],
+    size: { width: 40, height: 40 },
+  };
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label</code></td>
+<td>Its name in the palette</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>One emoji or symbol</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>The palette section it goes in</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>One or two sentences about what it does</td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>A link to its help page</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>Words to find it by when searching</td>
+</tr>
+<tr>
+<td><code>place</code></td>
+<td><code>false</code> keeps it out of the palette, for a base class nobody places</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>{ width, height }</code> when it's first placed</td>
+</tr>
+</tbody>
+</table>
+<p>A class without <code>about</code> still shows up, with its class name as its label.</p>
+<h3 id="static-properties"><code>static properties</code></h3>
+<p>Each setting the panel should show, with its kind (<code>number</code>, <code>bool</code>, <code>color</code>, <code>select</code>, <code>text</code> or <code>angle</code>) and a default:</p>
+<pre><code class="language-js">class Robot extends GameObject {
+  static properties = {
+    walkSpeed: { kind: 'number', label: 'Walk speed', min: 0, max: 10, step: 0.5, def: 2, help: 'Pixels per frame.' },
+    angry: { kind: 'bool', label: 'Angry', def: false, help: 'Angry robots chase the player.' },
+  };
+}
+</code></pre>
+<p>Robot's panel shows these plus everything GameObject declares (<code>x</code>, <code>bounce</code>, <code>isStatic</code>...). The <a href="api.html#properties-as-data">API</a> lists every key.</p>
+<h3 id="static-events"><code>static events</code></h3>
+<p>The events your class fires with <code>this.emit()</code>, so the editor can offer them:</p>
+<pre><code class="language-js">class Robot extends GameObject {
+  static events = {
+    defeated: { label: 'Is defeated', args: ['me', 'by'], help: 'Runs when {me} runs out of health.', verb: 'Is beaten by' },
+  };
+}
+</code></pre>
+<p>See <a href="api.html#your-own-events-emit">your own events</a> in the API.</p>
+<h2 id="registering-your-classes-gameobjectsclasses">Registering your classes: <code>GameObjects.classes</code></h2>
+<p><code>GameObjects.classes</code> is the list of game object classes, by name: it starts as <code>{ GameObject, Mochi }</code>. Add yours to it, and scene files can use them, even in a sketch that doesn't use power5:</p>
+<pre><code class="language-js">GameObjects.classes.Robot = Robot;
+</code></pre>
+<p>A class in a sketch's own files doesn't need this: <code>loadScene()</code> finds <code>class Robot</code> by name. A library should register its classes, so they're found by the name you give them even after the file is minified (minifying renames classes).</p>
+<h2 id="a-library-of-game-objects-power5libraries">A library of game objects: <code>power5Libraries</code></h2>
+<p>A library of game objects (say, <em>PlatformKit</em>, with moving platforms and springs) tells power5 about itself by adding one entry to a global array, at the end of its file, after GameObjects:</p>
+<pre><code class="language-js">class MovingPlatform extends GameObject {
+  static about = { label: 'Moving platform', icon: '⇆', category: 'Platforms', help: 'Slides back and forth.' };
+  static properties = {
+    distance: { kind: 'number', label: 'Distance', min: 0, max: 600, step: 10, def: 200, help: 'How far it slides.' },
+  };
+}
+
+GameObjects.classes.MovingPlatform = MovingPlatform;    // scenes can use it, with or without power5
+
+(window.power5Libraries = window.power5Libraries || []).push({
+  id: 'platformkit',           // short, lowercase, and never changes: it's saved in scene files
+  name: 'PlatformKit',
+  version: '1.0.0',
+  docs: 'https://example.com/platformkit',
+  gameObjects: { MovingPlatform },   // { Name: Class }, never an array
+});
+</code></pre>
+<p>GameObjects adds its own entry the same way, with the id <code>gameobjects</code>.</p>
+<ul>
+<li><strong>Name the classes in an object</strong>, <code>{ MovingPlatform }</code>, not an array: the names stay right in a minified file.</li>
+<li><strong>Load order:</strong> the library's <code>&lt;script&gt;</code> goes after <code>gameobjects.js</code> in <code>index.html</code>, because its classes extend GameObject.</li>
+</ul>
+<h2 id="scene-files-that-use-libraries">Scene files that use libraries</h2>
+<p>power5 writes the library of each object into the scene file, with <code>lib</code>, and lists the versions at the top:</p>
+<pre><code class="language-json">{
+  &quot;libraries&quot;: { &quot;gameobjects&quot;: &quot;0.3.0&quot;, &quot;platformkit&quot;: &quot;1.0.0&quot; },
+  &quot;objects&quot;: [
+    { &quot;type&quot;: &quot;MovingPlatform&quot;, &quot;lib&quot;: &quot;platformkit&quot;, &quot;x&quot;: 200, &quot;y&quot;: 300 }
+  ]
+}
+</code></pre>
+<p><code>loadScene()</code> looks the class up in that library's entry, then in <code>GameObjects.classes</code>, then in the sketch. <code>lib</code> is never passed on to the object, and <code>libraries</code> is only for the editor.</p>
+<p>If a library isn't loaded, its objects are left out and the rest of the scene still loads, with one message: <em>GameObjects: level1 has a MovingPlatform from the library 'platformkit', which isn't loaded, so it was left out. Add its script tag to index.html.</em> An object without <code>lib</code> whose class can't be found is reported as before, since that's usually a typo.</p>
+    <nav class="pager">
+      <span></span>
+      <span></span>
+    </nav>
+    <footer id="site-footer" class="site-footer">
+      <span class="footer-credit">© <span class="footer-year">2026</span> <a href="https://davidstein.us" target="_blank" rel="noopener">David Stein</a> · MIT License · Physics by <a href="https://brm.io/matter-js/" target="_blank" rel="noopener">Matter.js</a></span>
+      <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
+    </footer>
+  </main>
+  <script src="js/docs.js?v=3c23ff99"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /*!
- * GameObjects.js v0.2.0
+ * GameObjects.js v0.3.0
  * Physics-powered game objects for p5.js, built on Matter.js.
  * by David Stein — MIT License
  *
@@ -53,7 +53,7 @@
     p: null, // the p5 instance we draw with
     world: null, // the current GameWorld
     manager: null, // the GameManager (score, levels, game start and end)
-    version: '0.2.0',
+    version: '0.3.0',
   };
 
   function getP5() {
@@ -944,6 +944,18 @@
       help: 'Runs every frame while {me} is touching {with}.',
       verb: 'Touches',
     },
+  };
+
+  // What an editor shows in its palette. Plain data only (no functions), so it
+  // can be copied between frames. Subclasses inherit it; their own entries win.
+  GameObject.about = {
+    label: 'Game object',
+    icon: '▢',
+    category: 'Basics',
+    help: 'A shape that moves, collides and can be clicked or dragged.',
+    docs: 'https://www.gameobjects.org/docs/game-objects.html',
+    tags: ['box', 'circle', 'shape', 'sprite', 'physics'],
+    size: { width: 40, height: 40 },
   };
 
   GameObject.properties = {
@@ -1943,6 +1955,12 @@
     }
   }
 
+  GameWorld.about = {
+    label: 'World',
+    help: 'The physics world every game object lives in: gravity, speed of time, background and walls.',
+    docs: 'https://www.gameobjects.org/docs/api.html#gameworld',
+  };
+
   GameWorld.properties = {
     gravityX: { kind: 'number', label: 'Gravity across', min: -5, max: 5, step: 0.1, def: 0, help: 'Pulls everything sideways. Positive is to the right.' },
     gravityY: { kind: 'number', label: 'Gravity down', min: -5, max: 5, step: 0.1, def: 1, help: 'Pulls everything down. 0 for space or a top-down game.' },
@@ -2258,6 +2276,16 @@
     }
   }
 
+  Mochi.about = {
+    label: 'Mochi',
+    icon: '☺',
+    category: 'Characters',
+    help: 'A ready-made character with blinking eyes and moods. Call walk() and jump().',
+    docs: 'https://www.gameobjects.org/docs/api.html#mochi',
+    tags: ['character', 'player', 'face', 'mochi'],
+    size: { width: 48, height: 48 },
+  };
+
   Mochi.properties = {
     size: { kind: 'number', label: 'Size', min: 8, max: 400, step: 1, def: 48, help: 'How big Mochi is, in pixels.' },
     color: { kind: 'color', label: 'Color', def: '#fbf3e6', help: 'Its body color.' },
@@ -2538,7 +2566,7 @@
   // with keep = true and the walls from world.addWalls(). A kept object whose
   // name is in the new scene is moved there instead of making a second one.
   // GameObjects.scenes[path] = text hands it files without fetching (power5.cc does).
-  let SCENE_MADE_WITH = { type: 1, name: 1, x: 1, y: 1, shape: 1, sides: 1, vertices: 1, size: 1, events: 1 };
+  let SCENE_MADE_WITH = { type: 1, lib: 1, name: 1, x: 1, y: 1, shape: 1, sides: 1, vertices: 1, size: 1, events: 1 };
   let LEGACY_EVENTS = { onCollide: 'collide', onCollideEnd: 'collideEnd', whileTouching: 'touching' };
   lib.scenes = {};
 
@@ -2562,9 +2590,19 @@
       return undefined;
     }
   }
-  function findClass(name) {
-    if (name === 'GameObject') return GameObject;
-    if (name === 'Mochi') return Mochi;
+  // A class by name: from the library that a scene line names ("lib"), then
+  // GameObjects.classes (GameObject, Mochi, and any a library adds), then the
+  // sketch's own globals.
+  function findClass(name, libId) {
+    if (typeof name !== 'string') return null;
+    if (libId && Array.isArray(global.power5Libraries)) {
+      let entry = global.power5Libraries.find((e) => e && e.id === libId);
+      let c = entry && entry.gameObjects && entry.gameObjects[name];
+      if (typeof c === 'function') return c;
+    }
+    if (Object.prototype.hasOwnProperty.call(lib.classes, name) && typeof lib.classes[name] === 'function') {
+      return lib.classes[name];
+    }
     let c = globalNamed(name);
     return typeof c === 'function' ? c : null;
   }
@@ -2592,7 +2630,14 @@
   // Make one object from its line in a scene file
   function makeFromScene(o, where) {
     let type = o.type || 'GameObject';
-    let Cls = findClass(type);
+    let Cls = findClass(type, o.lib);
+    if (!Cls && o.lib) {
+      // from a library that isn't loaded: leave this object out, keep the rest of the scene
+      let e = new Error(`${where}: ${type} is from the library '${o.lib}', which isn't loaded.`);
+      e.missingLibrary = String(o.lib);
+      e.type = type;
+      throw e;
+    }
     if (!Cls) {
       throw new Error(`${where}: there's no class called "${type}". Check the spelling, and that index.html loads the file that defines it.`);
     }
@@ -2745,6 +2790,14 @@
         try {
           obj = makeFromScene(o, where);
         } catch (e) {
+          if (e.missingLibrary) {
+            warnOnce(
+              'scene-lib:' + label + ':' + e.missingLibrary + ':' + e.type,
+              `${label} has a ${e.type} from the library '${e.missingLibrary}', which isn't loaded, so it was left out. ` +
+                'Add its script tag to index.html.'
+            );
+            return;
+          }
           sceneError(e.message);
           return;
         }
@@ -3015,6 +3068,7 @@
   lib.loadScene = loadScene;
   lib.eventsOf = (cls) => declared(cls, 'events');
   lib.propertiesOf = (cls) => declared(cls, 'properties');
+  lib.aboutOf = (cls) => declared(cls, 'about');
   lib.sceneTools = { make: makeFromScene, findClass }; // for scene editors (power5.cc)
   lib.Matter = M;
   Object.defineProperty(lib, 'currentWorld', { get: currentWorld });
@@ -3071,6 +3125,21 @@
       },
     });
   }
+
+  // The game objects an editor can place, by name. A library that extends
+  // GameObject adds its own: GameObjects.classes.MovingPlatform = MovingPlatform
+  lib.classes = { GameObject, Mochi };
+
+  // Editors that read libraries (power5.cc, and exported sketches through
+  // power5.js) find GameObjects here. Nothing else depends on it.
+  (global.power5Libraries = global.power5Libraries || []).push({
+    id: 'gameobjects',
+    name: 'GameObjects',
+    version: lib.version,
+    docs: 'https://gameobjects.org',
+    gameObjects: lib.classes,
+    world: GameWorld,
+  });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = lib;
 })(typeof window !== 'undefined' ? window : globalThis);

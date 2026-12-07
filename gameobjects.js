@@ -1,5 +1,5 @@
 /*!
- * GameObjects.js v0.3.0
+ * GameObjects.js v0.2.2
  * Physics-powered game objects for p5.js, built on Matter.js.
  * by David Stein — MIT License
  *
@@ -53,7 +53,7 @@
     p: null, // the p5 instance we draw with
     world: null, // the current GameWorld
     manager: null, // the GameManager (score, levels, game start and end)
-    version: '0.3.0',
+    version: '0.2.2',
   };
 
   function getP5() {

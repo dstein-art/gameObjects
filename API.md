@@ -2,7 +2,7 @@
 
 Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the [guide](docs/getting-started.html).
 
-**Version 0.3.0** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: [release history](docs/releases.html) · Using v0.1? See the [v0.1 reference](docs/v0.1/api.html).
+**Version 0.2.2** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: [release history](docs/releases.html) · Using v0.1? See the [v0.1 reference](docs/v0.1/api.html).
 
 ## Contents
 
@@ -78,7 +78,7 @@ Load the scripts in this order in `index.html`:
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.3/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
 <script src="sketch.js"></script>
 ```
 
@@ -855,7 +855,7 @@ To draw something extra, like a hat, override `drawShape(p)`, call `super.drawSh
 | `GameObjects.world` | The current world (the same as the global `world`) |
 | `GameObjects.currentWorld` | The current world |
 | `GameObjects.Matter` | The Matter.js library |
-| `GameObjects.version` | `'0.3.0'` |
+| `GameObjects.version` | `'0.2.2'` |
 | `GameObjects.GameWorld`, `.GameObject`, `.GameGroup`, `.GameCamera`, `.GameLink`, `.Mochi` | The classes |
 | `GameObjects.loadScene(scene)` | The same as the global [`loadScene()`](#scenes-loadscene) |
 | `GameObjects.scenes` | Scene files handed to `loadScene()` without fetching: `GameObjects.scenes['scenes/level1.scene.json'] = text` |

@@ -36,7 +36,7 @@ Load the scripts **in this order** in `index.html`:
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.3/gameobjects.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dstein-art/gameObjects@v0.2/gameobjects.min.js"></script>
 <script src="sketch.js"></script>
 ```
 
@@ -136,11 +136,11 @@ Sketches load `gameobjects.min.js` from jsDelivr, which serves a tagged release 
 ```bash
 git add -A
 git commit -m "..."
-git tag v0.3.1                 # a new tag for each release
+git tag v0.2.3                 # a new tag for each release
 git push && git push --tags
 ```
 
-`@v0.3` in the setup lines always means the newest `v0.3.x` tag, so small releases need no change to the instructions (jsDelivr can take up to a day to pick up a new tag). For a new version like `v0.4.0`: change `@v0.3` to `@v0.4` in the README, `API.md`, `index.html` and `docs/src/getting-started.md`, bump the version in `gameobjects.js` and `package.json`, add a section to `docs/src/releases.md`, and rebuild the site. If it breaks sketches, also keep the old docs the way v0.1's are kept (below).
+`@v0.2` in the setup lines always means the newest `v0.2.x` tag, so small releases need no change to the instructions (jsDelivr can take up to a day to pick up a new tag). For a new version like `v0.3.0`: change `@v0.2` to `@v0.3` in the README, `API.md`, `index.html` and `docs/src/getting-started.md`, bump the version in `gameobjects.js` and `package.json`, add a section to `docs/src/releases.md`, and rebuild the site. If it breaks sketches, also keep the old docs the way v0.1's are kept (below).
 
 ### Older versions
 

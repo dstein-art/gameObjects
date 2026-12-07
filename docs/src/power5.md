@@ -118,7 +118,7 @@ power5 writes the library of each object into the scene file, with `lib`, and li
 
 ```json
 {
-  "libraries": { "gameobjects": "0.3.0", "platformkit": "1.0.0" },
+  "libraries": { "gameobjects": "0.2.2", "platformkit": "1.0.0" },
   "objects": [
     { "type": "MovingPlatform", "lib": "platformkit", "x": 200, "y": 300 }
   ]

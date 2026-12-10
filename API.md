@@ -2,7 +2,7 @@
 
 Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the [guide](docs/getting-started.html).
 
-**Version 0.2.2** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: [release history](docs/releases.html) · Using v0.1? See the [v0.1 reference](docs/v0.1/api.html).
+**Version 0.2.3** · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: [release history](docs/releases.html) · Using v0.1? See the [v0.1 reference](docs/v0.1/api.html).
 
 ## Contents
 
@@ -589,6 +589,7 @@ If your sketch declares its own `let world`, your variable is used instead of th
 | `autoDraw` | `true` | Draw the world in its [layer](#draw-layers) (layer 100) after `draw()`. Turn it off to call `world.draw()` yourself: see [Taking full control of draw order](#taking-full-control-of-draw-order). For text on top, use [`drawOnTop()`](#drawontop) instead. |
 | `timeScale` | `1` | Speed of time: `0.5` is slow motion |
 | `background` | `null` | If set, the world clears the canvas with this color before drawing |
+| `width`, `height` | the canvas | The size of the world (see [A world bigger than the screen](#a-world-bigger-than-the-screen)) |
 
 ### World properties
 
@@ -601,6 +602,7 @@ If your sketch declares its own `let world`, your variable is used instead of th
 | `timeScale` | number | `1` is normal, `0.3` slow motion, `2` fast |
 | `debug` | boolean | Draws every physics outline: green normally, red while touching, orange for sensors, with a magenta cross at each centre |
 | `background` | color or `null` | Clears the canvas before the world draws |
+| `width`, `height` | number | The size of the world, from `(0, 0)` to `(width, height)`. It's the canvas size until you set it. Once set, the camera stays inside it and `addWalls()` walls it in. Set it to `null` to go back to the canvas size. |
 | `autoUpdate`, `autoDraw` | boolean | Automatic update and draw (see [The frame loop](#the-frame-loop)) |
 | `mouseX`, `mouseY` | number | Mouse position in **world** coordinates (read only). Differs from p5's `mouseX` once the camera moves. |
 | `mouse` | `{ x, y }` | Both of the above at once (read only) |
@@ -614,9 +616,10 @@ If your sketch declares its own `let world`, your variable is used instead of th
 | Method | Returns | Description |
 |---|---|---|
 | `setGravity(x, y)` | world | Set both parts of gravity |
+| `setSize(width, height)` | world | Set `width` and `height` together |
 | `update()` | world | Run one frame: dragging, `update()` on each object, physics, collisions, animations, lifespans, camera. Called automatically. |
 | `draw()` | world | Draw all links and objects through the camera. Called automatically. |
-| `addWalls(options)` | GameGroup | Static walls around the canvas. See [Walls](#walls). |
+| `addWalls(options)` | GameGroup | Static walls around the world (the canvas, unless you've set `width` and `height`). See [Walls](#walls). |
 | `connect(a, b, options)` | GameLink | Join two objects. See [Joints](#joints). |
 | `pin(obj, x, y, options)` | GameLink | Pin an object to a point in the world. See [Joints](#joints). |
 | `objectsAt(x, y)` | array | Objects under a point (world coordinates) |
@@ -634,11 +637,11 @@ Most games need only one world. Use `world.clear()` to restart or change levels.
 
 ### Walls
 
-`world.addWalls(options)` makes four static walls around the canvas (or around any rectangle you give it) and returns them as a GameGroup. The group also has `top`, `bottom`, `left` and `right` properties.
+`world.addWalls(options)` makes four static walls around the world, which is the canvas unless you've set `world.width` and `world.height` (or around any rectangle you give it) and returns them as a GameGroup. The group also has `top`, `bottom`, `left` and `right` properties.
 
 | Option | Default | Description |
 |---|---|---|
-| `x`, `y`, `width`, `height` | the canvas | The area to wall in |
+| `x`, `y`, `width`, `height` | `0`, `0`, `world.width`, `world.height` | The area to wall in |
 | `thickness` | `100` | Wall thickness. The walls sit just outside the area. |
 | `color`, `stroke` | `null` | Invisible by default |
 | `bounce`, `friction` | `0.2`, `0` | |
@@ -647,8 +650,26 @@ Most games need only one world. Use `world.clear()` to restart or change levels.
 ```js
 let walls = world.addWalls();
 walls.bottom.destroy();                                    // an open bottom, like Breakout
-world.addWalls({ x: 0, y: 0, width: 2000, height: 1400 }); // a big level
+world.addWalls({ x: 0, y: 0, width: 2000, height: 1400 }); // walls around one area
 ```
+
+### A world bigger than the screen
+
+Physics has no edges: objects can be anywhere, even far off the canvas. To make a level bigger than the screen, give the world a size, and the camera and the walls use it:
+
+```js
+function setup() {
+  createCanvas(640, 360);              // the screen shows 640 × 360...
+  world.setSize(2000, 1200);           // ...of a 2000 × 1200 world
+  world.addWalls();                    // walls around the whole world
+  player = new GameObject(100, 1100, 40, { fixedRotation: true });
+  world.camera.follow(player);         // the camera follows, and stops at the world's edges
+}
+```
+
+- **The camera stays inside the world:** it never shows past `(0, 0)` or `(width, height)`, even when it follows the player to an edge, or when you set `world.camera.x` yourself. When zoomed out, it keeps the whole view inside. A world smaller than the screen stays centred.
+- **`addWalls()`** walls in the whole world.
+- Until you set them, `world.width` and `world.height` are the canvas size and the camera can go anywhere, as before.
 
 ### Joints
 
@@ -737,7 +758,7 @@ Every world has one, as `world.camera`. It chooses which part of the world is sh
 
 | Member | Description |
 |---|---|
-| `x`, `y` | The world point at the centre of the screen. Defaults to the centre of the canvas. |
+| `x`, `y` | The world point at the centre of the screen. Defaults to the centre of the canvas. If the world has a size (`world.width`, `world.height`), the camera stays inside it. |
 | `zoom` | `1` is normal, `2` is twice as close |
 | `follow(obj, ease, offsetX, offsetY)` | Follow an object each frame. `ease` (default `0.1`) is how much of the gap closes per frame: `1` locks on. Offsets shift the view. Stops automatically if the object is destroyed. |
 | `stopFollowing()` | Stop following |
@@ -855,7 +876,7 @@ To draw something extra, like a hat, override `drawShape(p)`, call `super.drawSh
 | `GameObjects.world` | The current world (the same as the global `world`) |
 | `GameObjects.currentWorld` | The current world |
 | `GameObjects.Matter` | The Matter.js library |
-| `GameObjects.version` | `'0.2.2'` |
+| `GameObjects.version` | `'0.2.3'` |
 | `GameObjects.GameWorld`, `.GameObject`, `.GameGroup`, `.GameCamera`, `.GameLink`, `.Mochi` | The classes |
 | `GameObjects.loadScene(scene)` | The same as the global [`loadScene()`](#scenes-loadscene) |
 | `GameObjects.scenes` | Scene files handed to `loadScene()` without fetching: `GameObjects.scenes['scenes/level1.scene.json'] = text` |
@@ -981,7 +1002,7 @@ static properties = {
 | `'text'` | a string |
 | `'angle'` | an angle: panels show degrees, and code uses `angleMode()` |
 
-Every entry also has `label`, `def` (the default) and `help`. GameObject declares `name`, `x`, `y`, `width`, `height`, `size`, `rotation`, `color`, `stroke`, `strokeWeight`, `opacity`, `label`, `labelColor`, `labelSize`, `depth`, `flipX`, `flipY`, `visible`, `bounce`, `friction`, `airFriction`, `density`, `isStatic`, `isSensor`, `fixedRotation`, `disabled`, `draggable`, `keep`, `lifespan` and `showRotation`. Mochi adds `mood`, `walkSpeed`, `jumpPower`, `reactions`, `naps` and `cheeks`, and changes some defaults. GameWorld declares `gravityX`, `gravityY`, `timeScale`, `background`, `paused` and `debug`.
+Every entry also has `label`, `def` (the default) and `help`. GameObject declares `name`, `x`, `y`, `width`, `height`, `size`, `rotation`, `color`, `stroke`, `strokeWeight`, `opacity`, `label`, `labelColor`, `labelSize`, `depth`, `flipX`, `flipY`, `visible`, `bounce`, `friction`, `airFriction`, `density`, `isStatic`, `isSensor`, `fixedRotation`, `disabled`, `draggable`, `keep`, `lifespan` and `showRotation`. Mochi adds `mood`, `walkSpeed`, `jumpPower`, `reactions`, `naps` and `cheeks`, and changes some defaults. GameWorld declares `width`, `height`, `gravityX`, `gravityY`, `timeScale`, `background`, `paused` and `debug`.
 
 `GameObject.propertiesOf(Mochi)` returns every property of a class, its parents' included. Your own classes can declare theirs the same way.
 

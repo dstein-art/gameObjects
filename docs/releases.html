@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=95db7034" />
+  <link rel="stylesheet" href="css/docs.css?v=8c3af59d" />
 </head>
 <body class="page-releases">
   <header class="topbar">
@@ -61,7 +61,7 @@
 <p>Every major release of GameObjects.js, newest first. Each one lists the lines that load it, what changed, and where its help files are.</p>
 <p>Small releases (like v0.2.1) fix things without breaking sketches, and your sketch picks them up by itself: <code>@v0.2</code> in the script line always loads the newest v0.2 release. A <strong>major</strong> release (like v0.2 after v0.1) can change how things work, so a sketch only moves to it when you change the script line. Sketches that load <code>@v0.1</code> keep getting v0.1.</p>
 <h2 id="v02-current">v0.2 (current)</h2>
-<p><strong>Released November 29, 2026</strong> (v0.2.2: December 6, 2026) · Help files: <a href="getting-started.html">Learn</a> · <a href="api.html">API Reference</a> · <a href="examples.html">Example Games</a> · <a href="power5.html">Making Game Objects for power5</a></p>
+<p><strong>Released November 29, 2026</strong> (v0.2.2: December 6, 2026; v0.2.3: December 9, 2026) · Help files: <a href="getting-started.html">Learn</a> · <a href="api.html">API Reference</a> · <a href="examples.html">Example Games</a> · <a href="power5.html">Making Game Objects for power5</a></p>
 <p>v0.2 makes GameObjects, the <a href="https://procontrols.org">ProControls</a> library and the power5.cc editor share one way of doing things: events, properties, groups and scenes all work the same way in all three.</p>
 <h3 id="load-the-scripts-in-this-order-in-indexhtml">Load the scripts in this order in <code>index.html</code></h3>
 <pre><code class="language-html">&lt;!-- 1. p5.js and p5.sound --&gt;
@@ -113,6 +113,10 @@
 <li><strong>Draw layers:</strong> after <code>draw()</code>, everything that draws itself does it in a numbered <a href="api.html#draw-layers">layer</a>: the world is 100, <a href="https://procontrols.org">ProControls</a> is 200, and your <code>drawOnTop()</code> runs after them all. Add your own with <code>p5.layers.add(name, order, fn)</code>, or set <code>world.autoDraw = false</code> and call <code>world.draw()</code> yourself to <a href="api.html#taking-full-control-of-draw-order">take full control</a>.</li>
 <li><strong>Starting over:</strong> <a href="api.html#starting-over"><code>world.clear()</code></a> is the way to start a game over.</li>
 </ul>
+<h3 id="added-in-v023">Added in v0.2.3</h3>
+<ul>
+<li><strong><code>world.width</code> and <code>world.height</code></strong> (or <code>world.setSize(w, h)</code>) give the world a size. The camera stays inside it, and <code>world.addWalls()</code> walls it in. See <a href="api.html#a-world-bigger-than-the-screen">a world bigger than the screen</a>.</li>
+</ul>
 <h3 id="added-in-v022">Added in v0.2.2</h3>
 <p>No breaking changes: sketches that load <code>@v0.2</code> get these by themselves.</p>
 <ul>
@@ -144,6 +148,6 @@
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=95db7034"></script>
+  <script src="js/docs.js?v=8c3af59d"></script>
 </body>
 </html>

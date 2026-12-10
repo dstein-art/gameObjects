@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=95db7034" />
+  <link rel="stylesheet" href="css/docs.css?v=8c3af59d" />
 </head>
 <body class="page-api">
   <header class="topbar">
@@ -46,7 +46,7 @@
       <li><a href="#drawontop">drawOnTop()</a></li>
       <li><a href="#gameobject">GameObject</a><ul class="sub"><li><a href="#creating-a-game-object">Creating a game object</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#object-options">Object options</a></li><li><a href="#position-and-size">Position and size</a></li><li><a href="#movement">Movement</a></li><li><a href="#physical-properties">Physical properties</a></li><li><a href="#appearance">Appearance</a></li><li><a href="#collisions">Collisions</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#animation">Animation</a></li><li><a href="#groups-and-removal">Groups and removal</a></li><li><a href="#turning-an-object-off">Turning an object off</a></li><li><a href="#extending-gameobject">Extending GameObject</a></li></ul></li>
       <li><a href="#gamegroup">GameGroup</a><ul class="sub"><li><a href="#creating-a-group">Creating a group</a></li><li><a href="#group-members">Group members</a></li><li><a href="#looping-and-searching">Looping and searching</a></li><li><a href="#writing-to-a-group-by-index">Writing to a group by index</a></li><li><a href="#members-by-name">Members by name</a></li><li><a href="#changing-and-removing">Changing and removing</a></li><li><a href="#group-collisions">Group collisions</a></li></ul></li>
-      <li><a href="#gameworld">GameWorld</a><ul class="sub"><li><a href="#world-options">World options</a></li><li><a href="#world-properties">World properties</a></li><li><a href="#world-methods">World methods</a></li><li><a href="#more-than-one-world">More than one world</a></li><li><a href="#walls">Walls</a></li><li><a href="#joints">Joints</a></li></ul></li>
+      <li><a href="#gameworld">GameWorld</a><ul class="sub"><li><a href="#world-options">World options</a></li><li><a href="#world-properties">World properties</a></li><li><a href="#world-methods">World methods</a></li><li><a href="#more-than-one-world">More than one world</a></li><li><a href="#walls">Walls</a></li><li><a href="#a-world-bigger-than-the-screen">A world bigger than the screen</a></li><li><a href="#joints">Joints</a></li></ul></li>
       <li><a href="#gamemanager">GameManager</a><ul class="sub"><li><a href="#game-manager-properties">Game manager properties</a></li><li><a href="#game-manager-methods">Game manager methods</a></li><li><a href="#game-manager-callbacks">Game manager callbacks</a></li></ul></li>
       <li><a href="#gamecamera">GameCamera</a></li>
       <li><a href="#gamelink">GameLink</a></li>
@@ -74,7 +74,7 @@
     <p class="section-num">Reference</p>
 <h1 id="gameobjectsjs-api-reference">GameObjects.js API Reference</h1>
 <p>Every class, property and method in GameObjects.js. For a step-by-step introduction with live demos, see the <a href="getting-started.html">guide</a>.</p>
-<p><strong>Version 0.2.2</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: <a href="releases.html">release history</a> · Using v0.1? See the <a href="v0.1/api.html">v0.1 reference</a>.</p>
+<p><strong>Version 0.2.3</strong> · Requires p5.js (1.x or 2.x) and Matter.js 0.20+ · Every version's changes: <a href="releases.html">release history</a> · Using v0.1? See the <a href="v0.1/api.html">v0.1 reference</a>.</p>
 <h2 id="loading-the-library">Loading the library</h2>
 <p>Load the scripts in this order in <code>index.html</code>:</p>
 <pre><code class="language-html">&lt;script src=&quot;https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js&quot;&gt;&lt;/script&gt;
@@ -1203,6 +1203,11 @@ world.objects.player;   // every object is in world.objects, so this works too
 <td><code>null</code></td>
 <td>If set, the world clears the canvas with this color before drawing</td>
 </tr>
+<tr>
+<td><code>width</code>, <code>height</code></td>
+<td>the canvas</td>
+<td>The size of the world (see <a href="#a-world-bigger-than-the-screen">A world bigger than the screen</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3 id="world-properties">World properties</h3>
@@ -1249,6 +1254,11 @@ world.objects.player;   // every object is in world.objects, so this works too
 <td><code>background</code></td>
 <td>color or <code>null</code></td>
 <td>Clears the canvas before the world draws</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>height</code></td>
+<td>number</td>
+<td>The size of the world, from <code>(0, 0)</code> to <code>(width, height)</code>. It's the canvas size until you set it. Once set, the camera stays inside it and <code>addWalls()</code> walls it in. Set it to <code>null</code> to go back to the canvas size.</td>
 </tr>
 <tr>
 <td><code>autoUpdate</code>, <code>autoDraw</code></td>
@@ -1303,6 +1313,11 @@ world.objects.player;   // every object is in world.objects, so this works too
 <td>Set both parts of gravity</td>
 </tr>
 <tr>
+<td><code>setSize(width, height)</code></td>
+<td>world</td>
+<td>Set <code>width</code> and <code>height</code> together</td>
+</tr>
+<tr>
 <td><code>update()</code></td>
 <td>world</td>
 <td>Run one frame: dragging, <code>update()</code> on each object, physics, collisions, animations, lifespans, camera. Called automatically.</td>
@@ -1315,7 +1330,7 @@ world.objects.player;   // every object is in world.objects, so this works too
 <tr>
 <td><code>addWalls(options)</code></td>
 <td>GameGroup</td>
-<td>Static walls around the canvas. See <a href="#walls">Walls</a>.</td>
+<td>Static walls around the world (the canvas, unless you've set <code>width</code> and <code>height</code>). See <a href="#walls">Walls</a>.</td>
 </tr>
 <tr>
 <td><code>connect(a, b, options)</code></td>
@@ -1357,7 +1372,7 @@ world.objects.player;   // every object is in world.objects, so this works too
 <li>The limit of 30 groups/objects using <code>ignore()</code> is shared by all worlds.</li>
 </ul>
 <h3 id="walls">Walls</h3>
-<p><code>world.addWalls(options)</code> makes four static walls around the canvas (or around any rectangle you give it) and returns them as a GameGroup. The group also has <code>top</code>, <code>bottom</code>, <code>left</code> and <code>right</code> properties.</p>
+<p><code>world.addWalls(options)</code> makes four static walls around the world, which is the canvas unless you've set <code>world.width</code> and <code>world.height</code> (or around any rectangle you give it) and returns them as a GameGroup. The group also has <code>top</code>, <code>bottom</code>, <code>left</code> and <code>right</code> properties.</p>
 <table>
 <thead>
 <tr>
@@ -1369,7 +1384,7 @@ world.objects.player;   // every object is in world.objects, so this works too
 <tbody>
 <tr>
 <td><code>x</code>, <code>y</code>, <code>width</code>, <code>height</code></td>
-<td>the canvas</td>
+<td><code>0</code>, <code>0</code>, <code>world.width</code>, <code>world.height</code></td>
 <td>The area to wall in</td>
 </tr>
 <tr>
@@ -1396,8 +1411,23 @@ world.objects.player;   // every object is in world.objects, so this works too
 </table>
 <pre><code class="language-js">let walls = world.addWalls();
 walls.bottom.destroy();                                    // an open bottom, like Breakout
-world.addWalls({ x: 0, y: 0, width: 2000, height: 1400 }); // a big level
+world.addWalls({ x: 0, y: 0, width: 2000, height: 1400 }); // walls around one area
 </code></pre>
+<h3 id="a-world-bigger-than-the-screen">A world bigger than the screen</h3>
+<p>Physics has no edges: objects can be anywhere, even far off the canvas. To make a level bigger than the screen, give the world a size, and the camera and the walls use it:</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);              // the screen shows 640 × 360...
+  world.setSize(2000, 1200);           // ...of a 2000 × 1200 world
+  world.addWalls();                    // walls around the whole world
+  player = new GameObject(100, 1100, 40, { fixedRotation: true });
+  world.camera.follow(player);         // the camera follows, and stops at the world's edges
+}
+</code></pre>
+<ul>
+<li><strong>The camera stays inside the world:</strong> it never shows past <code>(0, 0)</code> or <code>(width, height)</code>, even when it follows the player to an edge, or when you set <code>world.camera.x</code> yourself. When zoomed out, it keeps the whole view inside. A world smaller than the screen stays centred.</li>
+<li><strong><code>addWalls()</code></strong> walls in the whole world.</li>
+<li>Until you set them, <code>world.width</code> and <code>world.height</code> are the canvas size and the camera can go anywhere, as before.</li>
+</ul>
 <h3 id="joints">Joints</h3>
 <p><code>world.connect(a, b, options)</code> joins two GameObjects. <code>world.pin(obj, x, y, options)</code> joins one object to a fixed point in the world (<code>x</code> and <code>y</code> default to the object's position). Both return a <a href="#gamelink">GameLink</a>.</p>
 <table>
@@ -1596,7 +1626,7 @@ function draw() {
 <tbody>
 <tr>
 <td><code>x</code>, <code>y</code></td>
-<td>The world point at the centre of the screen. Defaults to the centre of the canvas.</td>
+<td>The world point at the centre of the screen. Defaults to the centre of the canvas. If the world has a size (<code>world.width</code>, <code>world.height</code>), the camera stays inside it.</td>
 </tr>
 <tr>
 <td><code>zoom</code></td>
@@ -1869,7 +1899,7 @@ new Mochi(x, y, options)        // size 48
 </tr>
 <tr>
 <td><code>GameObjects.version</code></td>
-<td><code>'0.2.2'</code></td>
+<td><code>'0.2.3'</code></td>
 </tr>
 <tr>
 <td><code>GameObjects.GameWorld</code>, <code>.GameObject</code>, <code>.GameGroup</code>, <code>.GameCamera</code>, <code>.GameLink</code>, <code>.Mochi</code></td>
@@ -2088,7 +2118,7 @@ robot.on('defeated', (me, by) =&gt; {
 </tr>
 </tbody>
 </table>
-<p>Every entry also has <code>label</code>, <code>def</code> (the default) and <code>help</code>. GameObject declares <code>name</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>size</code>, <code>rotation</code>, <code>color</code>, <code>stroke</code>, <code>strokeWeight</code>, <code>opacity</code>, <code>label</code>, <code>labelColor</code>, <code>labelSize</code>, <code>depth</code>, <code>flipX</code>, <code>flipY</code>, <code>visible</code>, <code>bounce</code>, <code>friction</code>, <code>airFriction</code>, <code>density</code>, <code>isStatic</code>, <code>isSensor</code>, <code>fixedRotation</code>, <code>disabled</code>, <code>draggable</code>, <code>keep</code>, <code>lifespan</code> and <code>showRotation</code>. Mochi adds <code>mood</code>, <code>walkSpeed</code>, <code>jumpPower</code>, <code>reactions</code>, <code>naps</code> and <code>cheeks</code>, and changes some defaults. GameWorld declares <code>gravityX</code>, <code>gravityY</code>, <code>timeScale</code>, <code>background</code>, <code>paused</code> and <code>debug</code>.</p>
+<p>Every entry also has <code>label</code>, <code>def</code> (the default) and <code>help</code>. GameObject declares <code>name</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>size</code>, <code>rotation</code>, <code>color</code>, <code>stroke</code>, <code>strokeWeight</code>, <code>opacity</code>, <code>label</code>, <code>labelColor</code>, <code>labelSize</code>, <code>depth</code>, <code>flipX</code>, <code>flipY</code>, <code>visible</code>, <code>bounce</code>, <code>friction</code>, <code>airFriction</code>, <code>density</code>, <code>isStatic</code>, <code>isSensor</code>, <code>fixedRotation</code>, <code>disabled</code>, <code>draggable</code>, <code>keep</code>, <code>lifespan</code> and <code>showRotation</code>. Mochi adds <code>mood</code>, <code>walkSpeed</code>, <code>jumpPower</code>, <code>reactions</code>, <code>naps</code> and <code>cheeks</code>, and changes some defaults. GameWorld declares <code>width</code>, <code>height</code>, <code>gravityX</code>, <code>gravityY</code>, <code>timeScale</code>, <code>background</code>, <code>paused</code> and <code>debug</code>.</p>
 <p><code>GameObject.propertiesOf(Mochi)</code> returns every property of a class, its parents' included. Your own classes can declare theirs the same way.</p>
 <hr />
 <h2 id="scenes-loadscene">Scenes: loadScene()</h2>
@@ -2455,6 +2485,6 @@ player.fill('seagreen');
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=95db7034"></script>
+  <script src="js/docs.js?v=8c3af59d"></script>
 </body>
 </html>

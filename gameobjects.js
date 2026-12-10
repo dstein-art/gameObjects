@@ -1,5 +1,5 @@
 /*!
- * GameObjects.js v0.2.2
+ * GameObjects.js v0.2.3
  * Physics-powered game objects for p5.js, built on Matter.js.
  * by David Stein — MIT License
  *
@@ -53,7 +53,7 @@
     p: null, // the p5 instance we draw with
     world: null, // the current GameWorld
     manager: null, // the GameManager (score, levels, game start and end)
-    version: '0.2.2',
+    version: '0.2.3',
   };
 
   function getP5() {
@@ -1456,10 +1456,27 @@
       this._offY = 0;
     }
 
-    get x() { return this._x ?? (getP5() ? getP5().width / 2 : 0); }
+    // The camera's centre. If the world has a size (world.width, world.height),
+    // the camera stays inside it, so the screen never shows past its edges.
+    get x() {
+      let p = getP5();
+      let view = p ? p.width : 0;
+      return this._limit(this._x ?? view / 2, this.world._width, view);
+    }
     set x(v) { this._x = v; }
-    get y() { return this._y ?? (getP5() ? getP5().height / 2 : 0); }
+    get y() {
+      let p = getP5();
+      let view = p ? p.height : 0;
+      return this._limit(this._y ?? view / 2, this.world._height, view);
+    }
     set y(v) { this._y = v; }
+
+    _limit(v, size, view) {
+      if (size == null || !(view > 0)) return v;
+      let half = view / (2 * (this.zoom || 1));
+      if (size <= half * 2) return size / 2; // the world is smaller than the screen: keep it centred
+      return Math.min(Math.max(v, half), size - half);
+    }
 
     /** Keep a GameObject in view. ease: 1 = locked on, 0.1 = smooth follow. */
     follow(obj, ease = 0.1, offsetX = 0, offsetY = 0) {
@@ -1599,6 +1616,8 @@
       this.paused = false;
       this.timeScale = options.timeScale ?? 1;
       this.background = options.background ?? null; // e.g. 220 → world clears the canvas for you
+      this._width = options.width ?? null; // null = the canvas size, and the camera can go anywhere
+      this._height = options.height ?? null;
 
       this._links = new Set();
       this._movedStatics = new Set();
@@ -1620,6 +1639,28 @@
     /** Make this the world new GameObjects are created in. */
     makeCurrent() {
       lib.world = this;
+      return this;
+    }
+
+    /**
+     * The size of the world, from (0, 0) to (width, height). It's the canvas
+     * size until you set it. Once set, the camera stays inside it and
+     * addWalls() walls it in. Set it back to null to go back to the canvas size.
+     */
+    get width() {
+      let p = getP5();
+      return this._width ?? (p ? p.width : 0);
+    }
+    set width(v) { this._width = v == null ? null : Number(v); }
+    get height() {
+      let p = getP5();
+      return this._height ?? (p ? p.height : 0);
+    }
+    set height(v) { this._height = v == null ? null : Number(v); }
+    /** Set the world's size: world.setSize(2000, 1200) */
+    setSize(width, height = width) {
+      this.width = width;
+      this.height = height;
       return this;
     }
 
@@ -1699,16 +1740,16 @@
     }
 
     /**
-     * Put static walls around the canvas (or a given area) so things can't escape.
+     * Put static walls around the world (world.width × world.height, which is the
+     * canvas until you set it), or a given area, so things can't escape.
      * Returns a GameGroup with the walls: { top, bottom, left, right } are also set on it.
      */
     addWalls(options = {}) {
-      let p = getP5();
       let t = options.thickness ?? 100;
       let x = options.x ?? 0;
       let y = options.y ?? 0;
-      let w = options.width ?? (p ? p.width : 400);
-      let h = options.height ?? (p ? p.height : 400);
+      let w = options.width ?? (this.width || 400);
+      let h = options.height ?? (this.height || 400);
       let style = {
         isStatic: true,
         color: pick(options, 'color', null),
@@ -1962,6 +2003,8 @@
   };
 
   GameWorld.properties = {
+    width: { kind: 'number', label: 'Width', min: 1, step: 10, def: null, help: 'How wide the world is. Empty means the canvas width. The camera stays inside it, and addWalls() walls it in.' },
+    height: { kind: 'number', label: 'Height', min: 1, step: 10, def: null, help: 'How tall the world is. Empty means the canvas height.' },
     gravityX: { kind: 'number', label: 'Gravity across', min: -5, max: 5, step: 0.1, def: 0, help: 'Pulls everything sideways. Positive is to the right.' },
     gravityY: { kind: 'number', label: 'Gravity down', min: -5, max: 5, step: 0.1, def: 1, help: 'Pulls everything down. 0 for space or a top-down game.' },
     timeScale: { kind: 'number', label: 'Speed of time', min: 0, max: 3, step: 0.1, def: 1, help: '1 is normal speed, 0.5 is slow motion.' },

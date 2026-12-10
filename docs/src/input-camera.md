@@ -137,12 +137,18 @@ world.camera.zoom = 0.5;    // zoomed out
 
 ### Keeping the camera inside your level
 
-Stop the camera showing empty space past the edges of your level by using `constrain` after it follows:
+Tell the world how big your level is, and the camera never shows empty space past its edges, even when it follows the player right up to a wall:
 
 ```js
-world.camera.x = constrain(world.camera.x, width / 2, LEVEL_WIDTH - width / 2);
-world.camera.y = constrain(world.camera.y, height / 2, LEVEL_HEIGHT - height / 2);
+function setup() {
+  createCanvas(640, 360);
+  world.setSize(2000, 1200);   // the level is 2000 × 1200 (the same as world.width = 2000; world.height = 1200)
+  world.addWalls();            // walls around the whole level, not just the canvas
+  world.camera.follow(player);
+}
 ```
+
+The level goes from `(0, 0)` to `(2000, 1200)`. Until you set a size, the world is the size of the canvas and the camera can go anywhere.
 
 ### Moving it yourself
 

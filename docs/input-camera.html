@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=95db7034" />
+  <link rel="stylesheet" href="css/docs.css?v=8c3af59d" />
 </head>
 <body class="page-input-camera">
   <header class="topbar">
@@ -180,10 +180,15 @@ world.camera.stopFollowing();
 world.camera.zoom = 0.5;    // zoomed out
 </code></pre>
 <h3 id="keeping-the-camera-inside-your-level">Keeping the camera inside your level</h3>
-<p>Stop the camera showing empty space past the edges of your level by using <code>constrain</code> after it follows:</p>
-<pre><code class="language-js">world.camera.x = constrain(world.camera.x, width / 2, LEVEL_WIDTH - width / 2);
-world.camera.y = constrain(world.camera.y, height / 2, LEVEL_HEIGHT - height / 2);
+<p>Tell the world how big your level is, and the camera never shows empty space past its edges, even when it follows the player right up to a wall:</p>
+<pre><code class="language-js">function setup() {
+  createCanvas(640, 360);
+  world.setSize(2000, 1200);   // the level is 2000 × 1200 (the same as world.width = 2000; world.height = 1200)
+  world.addWalls();            // walls around the whole level, not just the canvas
+  world.camera.follow(player);
+}
 </code></pre>
+<p>The level goes from <code>(0, 0)</code> to <code>(2000, 1200)</code>. Until you set a size, the world is the size of the canvas and the camera can go anywhere.</p>
 <h3 id="moving-it-yourself">Moving it yourself</h3>
 <pre><code class="language-js">world.camera.x = 1000;    // look at this spot in the world
 world.camera.y = 300;
@@ -270,6 +275,6 @@ player.isOffscreen();                         // completely out of view?
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=95db7034"></script>
+  <script src="js/docs.js?v=8c3af59d"></script>
 </body>
 </html>

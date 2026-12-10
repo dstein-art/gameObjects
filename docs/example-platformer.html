@@ -18,7 +18,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/docs.css?v=95db7034" />
+  <link rel="stylesheet" href="css/docs.css?v=8c3af59d" />
 </head>
 <body class="page-example-platformer">
   <header class="topbar">
@@ -114,10 +114,10 @@ platforms.create(650, 280, 160, 20);
 <p>A level can be much wider than the canvas. We make it <code>LEVEL_WIDTH</code> (2400) pixels wide, with more platforms and a wall at each end.</p>
 <p>The <strong>camera</strong> decides which part of the world we see. <code>follow()</code> makes it chase the player smoothly: <code>0.1</code> means it closes 10% of the gap each frame. The offset of <code>-60</code> makes it look a little above the player.</p>
 <pre><code class="language-js">world.camera.follow(player, 0.1, 0, -60);
+world.width = LEVEL_WIDTH;
 </code></pre>
-<p>Then, every frame, we stop the camera showing empty space past the ends of the level, or below the floor:</p>
-<pre><code class="language-js">world.camera.x = constrain(world.camera.x, width / 2, LEVEL_WIDTH - width / 2);
-world.camera.y = min(world.camera.y, height / 2);
+<p>Setting <strong><code>world.width</code></strong> tells the world how wide the level is, so the camera never shows empty space past either end. (We leave the height alone, so the camera can still rise when the player jumps high.) Then, every frame, we stop it showing anything below the floor:</p>
+<pre><code class="language-js">world.camera.y = min(world.camera.y, height / 2);
 </code></pre>
 <div class="demo" data-sketch="examples/platformer-step-4" data-width="800" data-height="500" data-keys="1"></div>
 <h2 id="step-5-coins">Step 5: Coins</h2>
@@ -179,6 +179,6 @@ for (let p of platforms) {
       <span class="footer-promo">Another David Stein Production: <a href="https://machine.net" target="_blank" rel="noopener">machine.net</a> · <a href="https://newsnix.com" target="_blank" rel="noopener">newsnix.com</a> · <a href="https://instructor.cc" target="_blank" rel="noopener">instructor.cc</a> · <a href="https://p5code.com" target="_blank" rel="noopener">p5code.com</a> · <a href="https://p5sound.com" target="_blank" rel="noopener">p5sound.com</a> · <a href="https://midiconductor.com" target="_blank" rel="noopener">midiconductor.com</a> · <a href="https://procontrols.org" target="_blank" rel="noopener">procontrols.org</a> · <a href="https://supermod3l.com" target="_blank" rel="noopener">supermod3l.com</a> · <a href="https://indienewyork.com" target="_blank" rel="noopener">indienewyork.com</a> · <a href="https://indieboston.com" target="_blank" rel="noopener">indieboston.com</a> · <a href="https://iHearYouCanCode.com" target="_blank" rel="noopener">iHearYouCanCode.com</a> · <a href="http://www.davidstein.us/portfolio/" target="_blank" rel="noopener">davidstein.us</a> · <a href="https://colonelPanix.com" target="_blank" rel="noopener">colonelPanix.com</a></span>
     </footer>
   </main>
-  <script src="js/docs.js?v=95db7034"></script>
+  <script src="js/docs.js?v=8c3af59d"></script>
 </body>
 </html>

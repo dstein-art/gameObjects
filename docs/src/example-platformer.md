@@ -82,12 +82,12 @@ The **camera** decides which part of the world we see. `follow()` makes it chase
 
 ```js
 world.camera.follow(player, 0.1, 0, -60);
+world.width = LEVEL_WIDTH;
 ```
 
-Then, every frame, we stop the camera showing empty space past the ends of the level, or below the floor:
+Setting **`world.width`** tells the world how wide the level is, so the camera never shows empty space past either end. (We leave the height alone, so the camera can still rise when the player jumps high.) Then, every frame, we stop it showing anything below the floor:
 
 ```js
-world.camera.x = constrain(world.camera.x, width / 2, LEVEL_WIDTH - width / 2);
 world.camera.y = min(world.camera.y, height / 2);
 ```
 

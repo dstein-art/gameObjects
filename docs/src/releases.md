@@ -6,7 +6,7 @@ Small releases (like v0.2.1) fix things without breaking sketches, and your sket
 
 ## v0.2 (current)
 
-**Released November 29, 2026** (v0.2.2: December 6, 2026) · Help files: [Learn](getting-started.html) · [API Reference](api.html) · [Example Games](examples.html) · [Making Game Objects for power5](power5.html)
+**Released November 29, 2026** (v0.2.2: December 6, 2026; v0.2.3: December 9, 2026) · Help files: [Learn](getting-started.html) · [API Reference](api.html) · [Example Games](examples.html) · [Making Game Objects for power5](power5.html)
 
 v0.2 makes GameObjects, the [ProControls](https://procontrols.org) library and the power5.cc editor share one way of doing things: events, properties, groups and scenes all work the same way in all three.
 
@@ -76,6 +76,10 @@ These are unlikely to matter, but they changed too:
 - **For editors:** classes describe their [events](api.html#events-as-data) and [properties](api.html#properties-as-data) as data (`static events`, `static properties`).
 - **Draw layers:** after `draw()`, everything that draws itself does it in a numbered [layer](api.html#draw-layers): the world is 100, [ProControls](https://procontrols.org) is 200, and your `drawOnTop()` runs after them all. Add your own with `p5.layers.add(name, order, fn)`, or set `world.autoDraw = false` and call `world.draw()` yourself to [take full control](api.html#taking-full-control-of-draw-order).
 - **Starting over:** [`world.clear()`](api.html#starting-over) is the way to start a game over.
+
+### Added in v0.2.3
+
+- **`world.width` and `world.height`** (or `world.setSize(w, h)`) give the world a size. The camera stays inside it, and `world.addWalls()` walls it in. See [a world bigger than the screen](api.html#a-world-bigger-than-the-screen).
 
 ### Added in v0.2.2
 

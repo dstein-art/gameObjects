@@ -32,6 +32,7 @@ function setup() {
 
   // The camera follows the player smoothly, looking a little above them
   world.camera.follow(player, 0.1, 0, -60);
+  world.width = LEVEL_WIDTH; // the level's width: the camera stays between its ends
 }
 
 function draw() {
@@ -43,8 +44,7 @@ function draw() {
   player.velocityX = move * 6;
   if (move !== 0) player.flipX = move < 0;
 
-  // keep the camera inside the level
-  world.camera.x = constrain(world.camera.x, width / 2, LEVEL_WIDTH - width / 2);
+  // never show what's below the floor
   world.camera.y = min(world.camera.y, height / 2);
 }
 
